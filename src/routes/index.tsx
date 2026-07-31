@@ -1,24 +1,86 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 
-// No head() here: the home route inherits title/description/og/twitter from
-// __root.tsx, and ships no og:image so serve-time hosting can inject the
-// project's social preview (explicit og:image or latest screenshot).
 export const Route = createFileRoute("/")({
+  head: () => ({
+    meta: [
+      { title: "Worship Flow — Plan Services, Liturgy and Songs" },
+      {
+        name: "description",
+        content:
+          "A minimalist worship planning tool for admins, committees, worship leaders, singers and musicians.",
+      },
+      { property: "og:title", content: "Worship Flow — Plan Services, Liturgy and Songs" },
+      {
+        property: "og:description",
+        content:
+          "Build service models, assign songs, format liturgy and share it with every team role.",
+      },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
   component: Index,
 });
 
-// IMPORTANT: Replace this placeholder. See ./README.md for routing conventions.
+const ROLES = [
+  ["Admin", "Defines service models and their default liturgy components."],
+  ["Committee", "Assigns songs and lyrics to Sunday services."],
+  ["Worship Leader", "Formats the liturgy and adds notes between components."],
+  ["Singer", "Reads the liturgy, toggling leader notes on or off."],
+  ["Musician", "Keeps key, style, tempo and tone for every song."],
+];
+
 function Index() {
   return (
-    <div
-      className="flex min-h-screen items-center justify-center"
-      style={{ backgroundColor: "#fcfbf8" }}
-    >
-      <img
-        data-lovable-blank-page-placeholder="REMOVE_THIS"
-        src="https://cdn.gpteng.co/blank-app-v1.svg"
-        alt="Your app will live here!"
-      />
+    <div className="min-h-screen bg-background">
+      <header className="flex items-center justify-between border-b border-border px-6 py-5">
+        <span className="label-micro">Worship Flow</span>
+        <Link
+          to="/auth"
+          className="label-micro border border-foreground px-4 py-2 transition-colors hover:bg-foreground hover:text-background"
+        >
+          Sign in
+        </Link>
+      </header>
+
+      <main className="mx-auto max-w-4xl px-6">
+        <section className="border-b border-border py-24">
+          <p className="label-micro text-muted-foreground">Service planning</p>
+          <h1 className="mt-6 max-w-3xl text-5xl leading-[1.05] font-medium tracking-tight sm:text-7xl">
+            One liturgy. Every role sees exactly what it needs.
+          </h1>
+          <p className="mt-8 max-w-xl text-base leading-relaxed text-muted-foreground">
+            Plan services, assign songs across all three Sunday services, format lyrics and notes,
+            and hand each team member their own view.
+          </p>
+          <div className="mt-10 flex gap-3">
+            <Link
+              to="/auth"
+              className="label-micro bg-foreground px-6 py-3 text-background transition-opacity hover:opacity-80"
+            >
+              Get started
+            </Link>
+          </div>
+        </section>
+
+        <section className="grid grid-cols-1 border-b border-border sm:grid-cols-2">
+          {ROLES.map(([name, desc], i) => (
+            <div
+              key={name}
+              className={`border-border px-6 py-10 sm:px-8 ${i % 2 === 0 ? "sm:border-r" : ""} ${
+                i < ROLES.length - 1 ? "border-b" : ""
+              }`}
+            >
+              <h2 className="label-micro">{name}</h2>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground">{desc}</p>
+            </div>
+          ))}
+        </section>
+
+        <footer className="py-10">
+          <p className="label-micro text-muted-foreground">Worship Flow</p>
+        </footer>
+      </main>
     </div>
   );
 }
