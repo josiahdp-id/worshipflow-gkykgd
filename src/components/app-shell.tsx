@@ -1,0 +1,57 @@
+import { Link, useNavigate } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import { ROLE_LABEL, type AppRole } from "@/hooks/use-auth";
+
+export function AppShell({
+  children,
+  displayName,
+  role,
+  isAdmin,
+}: {
+  children: ReactNode;
+  displayName: string;
+  role: AppRole | null;
+  isAdmin: boolean;
+}) {
+  const navigate = useNavigate();
+
+  async function signOut() {
+    await supabase.auth.signOut();
+    await navigate({ to: "/auth", replace: true });
+  }
+
+  return (
+    <div className="min-h-screen bg-background">
+      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-4">
+        <div className="flex items-center gap-6">
+          <Link to="/dashboard" className="label-micro">
+            Worship Flow
+          </Link>
+          {isAdmin && (
+            <Link
+              to="/admin"
+              className="label-micro text-muted-foreground hover:text-foreground"
+              activeProps={{ className: "label-micro text-foreground underline underline-offset-4" }}
+            >
+              Admin
+            </Link>
+          )}
+        </div>
+        <div className="flex items-center gap-4">
+          <span className="label-micro text-muted-foreground">
+            {displayName || "Member"}
+            {role ? ` · ${ROLE_LABEL[role]}` : ""}
+          </span>
+          <button
+            onClick={signOut}
+            className="label-micro border border-border px-3 py-2 hover:bg-accent"
+          >
+            Sign out
+          </button>
+        </div>
+      </header>
+      <main className="mx-auto max-w-5xl px-6 py-12">{children}</main>
+    </div>
+  );
+}
