@@ -29,13 +29,19 @@ export function useAuth() {
   useEffect(() => {
     let active = true;
 
-    async function loadProfile(uid: string) {
+    async function loadProfile(uid: string, attempt = 0) {
       const [{ data: roleRows }, { data: profile }] = await Promise.all([
         supabase.from("user_roles").select("role").eq("user_id", uid),
         supabase.from("profiles").select("display_name").eq("id", uid).maybeSingle(),
       ]);
       if (!active) return;
-      setRoles(((roleRows ?? []) as { role: AppRole }[]).map((r) => r.role));
+      const found = ((roleRows ?? []) as { role: AppRole }[]).map((r) => r.role);
+      // Right after signup the role row is created by a database trigger; retry briefly.
+      if (found.length === 0 && attempt < 3) {
+        setTimeout(() => void loadProfile(uid, attempt + 1), 700);
+        return;
+      }
+      setRoles(found);
       setDisplayName(profile?.display_name ?? "");
       setLoading(false);
     }
