@@ -3,17 +3,17 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Worship Flow — Plan Services, Liturgy and Songs" },
+      { title: "Worship Flow GKY KGD — Plan Services, Liturgy and Songs" },
       {
         name: "description",
         content:
-          "A minimalist worship planning tool for admins, committees, worship leaders, singers and musicians.",
+          "A minimalist worship planning tool for admins, committees, worship leaders, singers and musicians of GKY Kelapa Gading",
       },
-      { property: "og:title", content: "Worship Flow — Plan Services, Liturgy and Songs" },
+      { property: "og:title", content: "Worship Flow GKY KGD — Plan Services, Liturgy and Songs" },
       {
         property: "og:description",
         content:
-          "Build service models, assign songs, format liturgy and share it with every team role.",
+          "A minimalist worship planning tool for admins, committees, worship leaders, singers and musicians of GKY Kelapa Gading",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

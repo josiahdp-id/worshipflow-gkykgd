@@ -77,15 +77,19 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "Worship Flow" },
-      { name: "description", content: "Minimalist worship service planning for every team role." },
-      { property: "og:title", content: "Worship Flow" },
+      { title: "Worship Flow GKY KGD — Plan Services, Liturgy and Songs" },
+      { name: "description", content: "A minimalist worship planning tool for admins, committees, worship leaders, singers and musicians of GKY Kelapa Gading" },
+      { property: "og:title", content: "Worship Flow GKY KGD — Plan Services, Liturgy and Songs" },
       {
         property: "og:description",
-        content: "Minimalist worship service planning for every team role.",
+        content: "A minimalist worship planning tool for admins, committees, worship leaders, singers and musicians of GKY Kelapa Gading",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:title", content: "Worship Flow GKY KGD — Plan Services, Liturgy and Songs" },
+      { name: "twitter:description", content: "A minimalist worship planning tool for admins, committees, worship leaders, singers and musicians of GKY Kelapa Gading" },
+      { property: "og:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/2c390fd5-875e-4a9b-8e2b-88d603eb6ee8" },
+      { name: "twitter:image", content: "https://storage.googleapis.com/gpt-engineer-file-uploads/attachments/og-images/2c390fd5-875e-4a9b-8e2b-88d603eb6ee8" },
     ],
     links: [
       {
