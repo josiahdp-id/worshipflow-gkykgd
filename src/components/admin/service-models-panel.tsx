@@ -263,12 +263,22 @@ export function ServiceModelsPanel() {
                   }
                 />
               </div>
-              <button
-                onClick={() => deleteModel.mutate(activeModel.id)}
-                className="label-micro border border-border px-3 py-2 hover:bg-accent"
-              >
-                Delete model
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => copyModel.mutate(activeModel)}
+                  disabled={copyModel.isPending}
+                  className="label-micro border border-border px-3 py-2 hover:bg-accent disabled:opacity-40"
+                >
+                  {copyModel.isPending ? "Copying…" : "Copy model"}
+                </button>
+                <button
+                  onClick={() => deleteModel.mutate(activeModel.id)}
+                  className="label-micro border border-border px-3 py-2 hover:bg-accent"
+                >
+                  Delete model
+                </button>
+              </div>
+
             </div>
 
             <ol>
