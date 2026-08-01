@@ -91,6 +91,42 @@ export function ServiceModelsPanel() {
     onSuccess: () => void qc.invalidateQueries({ queryKey: ["service_models"] }),
   });
 
+  const copyModel = useMutation({
+    mutationFn: async (source: Model) => {
+      const { data: created, error } = await supabase
+        .from("service_models")
+        .insert({ name: `${source.name} (copy)`, description: source.description })
+        .select("id")
+        .single();
+      if (error) throw error;
+
+      const { data: comps, error: cErr } = await supabase
+        .from("service_model_components")
+        .select("label,kind,position")
+        .eq("service_model_id", source.id)
+        .order("position");
+      if (cErr) throw cErr;
+
+      if (comps && comps.length > 0) {
+        const { error: iErr } = await supabase.from("service_model_components").insert(
+          comps.map((c) => ({
+            service_model_id: created.id,
+            label: c.label,
+            kind: c.kind,
+            position: c.position,
+          })),
+        );
+        if (iErr) throw iErr;
+      }
+      return created.id as string;
+    },
+    onSuccess: (id) => {
+      setSelected(id);
+      void qc.invalidateQueries({ queryKey: ["service_models"] });
+    },
+  });
+
+
   const addComponent = useMutation({
     mutationFn: async () => {
       const position = (components.data?.length ?? 0) + 1;
@@ -227,12 +263,22 @@ export function ServiceModelsPanel() {
                   }
                 />
               </div>
-              <button
-                onClick={() => deleteModel.mutate(activeModel.id)}
-                className="label-micro border border-border px-3 py-2 hover:bg-accent"
-              >
-                Delete model
-              </button>
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => copyModel.mutate(activeModel)}
+                  disabled={copyModel.isPending}
+                  className="label-micro border border-border px-3 py-2 hover:bg-accent disabled:opacity-40"
+                >
+                  {copyModel.isPending ? "Copying…" : "Copy model"}
+                </button>
+                <button
+                  onClick={() => deleteModel.mutate(activeModel.id)}
+                  className="label-micro border border-border px-3 py-2 hover:bg-accent"
+                >
+                  Delete model
+                </button>
+              </div>
+
             </div>
 
             <ol>

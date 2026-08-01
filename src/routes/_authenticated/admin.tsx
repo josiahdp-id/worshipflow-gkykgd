@@ -3,7 +3,19 @@ import { useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { MembersPanel } from "@/components/admin/members-panel";
 import { ServiceModelsPanel } from "@/components/admin/service-models-panel";
+import { SchedulesPanel } from "@/components/admin/schedules-panel";
+import { ServiceRolesPanel } from "@/components/admin/service-roles-panel";
 import { useAuth } from "@/hooks/use-auth";
+
+const TABS = [
+  { id: "models", label: "Service models" },
+  { id: "schedules", label: "Schedules" },
+  { id: "roles", label: "Service roles" },
+  { id: "members", label: "Members" },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
@@ -27,7 +39,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 function AdminPage() {
   const { displayName, role, isAdmin, loading } = useAuth();
-  const [tab, setTab] = useState<"models" | "members">("models");
+  const [tab, setTab] = useState<TabId>("models");
+
 
   if (loading) {
     return (
@@ -54,26 +67,27 @@ function AdminPage() {
       <p className="label-micro text-muted-foreground">Admin</p>
       <h1 className="mt-4 text-4xl font-medium tracking-tight">Service setup</h1>
 
-      <div className="mt-8 inline-flex border border-border">
-        <button
-          onClick={() => setTab("models")}
-          className={`label-micro border-r border-border px-5 py-3 ${
-            tab === "models" ? "bg-foreground text-background" : "hover:bg-accent"
-          }`}
-        >
-          Service models
-        </button>
-        <button
-          onClick={() => setTab("members")}
-          className={`label-micro px-5 py-3 ${
-            tab === "members" ? "bg-foreground text-background" : "hover:bg-accent"
-          }`}
-        >
-          Members
-        </button>
+      <div className="mt-8 inline-flex flex-wrap border border-border">
+        {TABS.map((t, i) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`label-micro px-5 py-3 ${i < TABS.length - 1 ? "border-r border-border" : ""} ${
+              tab === t.id ? "bg-foreground text-background" : "hover:bg-accent"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      <div className="mt-8">{tab === "models" ? <ServiceModelsPanel /> : <MembersPanel />}</div>
+      <div className="mt-8">
+        {tab === "models" && <ServiceModelsPanel />}
+        {tab === "schedules" && <SchedulesPanel />}
+        {tab === "roles" && <ServiceRolesPanel />}
+        {tab === "members" && <MembersPanel />}
+      </div>
+
     </AppShell>
   );
 }
