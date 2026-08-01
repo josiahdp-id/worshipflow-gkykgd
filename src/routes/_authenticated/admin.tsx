@@ -39,7 +39,8 @@ export const Route = createFileRoute("/_authenticated/admin")({
 
 function AdminPage() {
   const { displayName, role, isAdmin, loading } = useAuth();
-  const [tab, setTab] = useState<"models" | "members">("models");
+  const [tab, setTab] = useState<TabId>("models");
+
 
   if (loading) {
     return (
