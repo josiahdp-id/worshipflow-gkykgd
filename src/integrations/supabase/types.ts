@@ -196,6 +196,51 @@ export type Database = {
         }
         Relationships: []
       }
+      schedule_assignments: {
+        Row: {
+          created_at: string
+          id: string
+          notes: string
+          schedule_id: string
+          service_role_id: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          notes?: string
+          schedule_id: string
+          service_role_id: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          notes?: string
+          schedule_id?: string
+          service_role_id?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "schedule_assignments_schedule_id_fkey"
+            columns: ["schedule_id"]
+            isOneToOne: false
+            referencedRelation: "service_schedules"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "schedule_assignments_service_role_id_fkey"
+            columns: ["service_role_id"]
+            isOneToOne: false
+            referencedRelation: "service_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       service_model_components: {
         Row: {
           created_at: string
@@ -257,6 +302,71 @@ export type Database = {
           updated_at?: string
         }
         Relationships: []
+      }
+      service_roles: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          position: number
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          position?: number
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          position?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      service_schedules: {
+        Row: {
+          bible_verses: string
+          created_at: string
+          id: string
+          sermon_topic: string
+          service_date: string
+          service_model_id: string | null
+          service_time: string
+          updated_at: string
+        }
+        Insert: {
+          bible_verses?: string
+          created_at?: string
+          id?: string
+          sermon_topic?: string
+          service_date: string
+          service_model_id?: string | null
+          service_time: string
+          updated_at?: string
+        }
+        Update: {
+          bible_verses?: string
+          created_at?: string
+          id?: string
+          sermon_topic?: string
+          service_date?: string
+          service_model_id?: string | null
+          service_time?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "service_schedules_service_model_id_fkey"
+            columns: ["service_model_id"]
+            isOneToOne: false
+            referencedRelation: "service_models"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       songs: {
         Row: {
