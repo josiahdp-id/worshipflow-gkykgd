@@ -67,26 +67,27 @@ function AdminPage() {
       <p className="label-micro text-muted-foreground">Admin</p>
       <h1 className="mt-4 text-4xl font-medium tracking-tight">Service setup</h1>
 
-      <div className="mt-8 inline-flex border border-border">
-        <button
-          onClick={() => setTab("models")}
-          className={`label-micro border-r border-border px-5 py-3 ${
-            tab === "models" ? "bg-foreground text-background" : "hover:bg-accent"
-          }`}
-        >
-          Service models
-        </button>
-        <button
-          onClick={() => setTab("members")}
-          className={`label-micro px-5 py-3 ${
-            tab === "members" ? "bg-foreground text-background" : "hover:bg-accent"
-          }`}
-        >
-          Members
-        </button>
+      <div className="mt-8 inline-flex flex-wrap border border-border">
+        {TABS.map((t, i) => (
+          <button
+            key={t.id}
+            onClick={() => setTab(t.id)}
+            className={`label-micro px-5 py-3 ${i < TABS.length - 1 ? "border-r border-border" : ""} ${
+              tab === t.id ? "bg-foreground text-background" : "hover:bg-accent"
+            }`}
+          >
+            {t.label}
+          </button>
+        ))}
       </div>
 
-      <div className="mt-8">{tab === "models" ? <ServiceModelsPanel /> : <MembersPanel />}</div>
+      <div className="mt-8">
+        {tab === "models" && <ServiceModelsPanel />}
+        {tab === "schedules" && <SchedulesPanel />}
+        {tab === "roles" && <ServiceRolesPanel />}
+        {tab === "members" && <MembersPanel />}
+      </div>
+
     </AppShell>
   );
 }
