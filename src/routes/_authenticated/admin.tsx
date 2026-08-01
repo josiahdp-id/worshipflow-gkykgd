@@ -3,7 +3,19 @@ import { useState } from "react";
 import { AppShell } from "@/components/app-shell";
 import { MembersPanel } from "@/components/admin/members-panel";
 import { ServiceModelsPanel } from "@/components/admin/service-models-panel";
+import { SchedulesPanel } from "@/components/admin/schedules-panel";
+import { ServiceRolesPanel } from "@/components/admin/service-roles-panel";
 import { useAuth } from "@/hooks/use-auth";
+
+const TABS = [
+  { id: "models", label: "Service models" },
+  { id: "schedules", label: "Schedules" },
+  { id: "roles", label: "Service roles" },
+  { id: "members", label: "Members" },
+] as const;
+
+type TabId = (typeof TABS)[number]["id"];
+
 
 export const Route = createFileRoute("/_authenticated/admin")({
   head: () => ({
