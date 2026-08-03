@@ -1,4 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
+import logoAsset from "@/assets/worship-flow-logo.png.asset.json";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -34,7 +35,7 @@ function Index() {
   return (
     <div className="min-h-screen bg-background">
       <header className="flex items-center justify-between border-b border-border px-6 py-5">
-        <span className="label-micro">Worship Flow</span>
+        <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-10 w-auto" />
         <Link
           to="/auth"
           className="label-micro border border-foreground px-4 py-2 transition-colors hover:bg-foreground hover:text-background"
@@ -78,7 +79,7 @@ function Index() {
         </section>
 
         <footer className="py-10">
-          <p className="label-micro text-muted-foreground">Worship Flow</p>
+          <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-8 w-auto opacity-70" />
         </footer>
       </main>
     </div>

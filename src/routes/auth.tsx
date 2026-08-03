@@ -67,8 +67,8 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="border-b border-border px-6 py-5">
-        <Link to="/" className="label-micro">
-          Worship Flow
+        <Link to="/" className="inline-block">
+          <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-9 w-auto" />
         </Link>
       </header>
 

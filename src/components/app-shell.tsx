@@ -2,6 +2,7 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import type { ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ROLE_LABEL, type AppRole } from "@/hooks/use-auth";
+import logoAsset from "@/assets/worship-flow-logo.png.asset.json";
 
 export function AppShell({
   children,
@@ -25,8 +26,8 @@ export function AppShell({
     <div className="min-h-screen bg-background">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-4">
         <div className="flex items-center gap-6">
-          <Link to="/dashboard" className="label-micro">
-            Worship Flow
+          <Link to="/dashboard" className="inline-block">
+            <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-9 w-auto" />
           </Link>
           {isAdmin && (
             <Link
