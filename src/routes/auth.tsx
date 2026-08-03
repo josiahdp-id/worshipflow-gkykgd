@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ROLE_LABEL, SELF_SERVE_ROLES, type AppRole } from "@/hooks/use-auth";
+import logoAsset from "@/assets/worship-flow-logo.png.asset.json";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
