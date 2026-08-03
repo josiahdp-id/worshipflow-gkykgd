@@ -255,6 +255,15 @@ export function SchedulesPanel() {
         <div className="space-y-10">
           <ScheduleCsvImport models={models.data ?? []} onDone={refreshSchedules} />
 
+          <BulkAssign
+            roles={roles.data ?? []}
+            members={members.data ?? []}
+            schedules={schedules.data ?? []}
+            assignments={assignments.data ?? []}
+          />
+
+
+
           <section className="border border-border">
             <div className="border-b border-border px-6 py-4">
               <h2 className="label-micro">Schedules</h2>
