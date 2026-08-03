@@ -9,11 +9,13 @@ export function AppShell({
   displayName,
   role,
   isAdmin,
+  isCommittee = false,
 }: {
   children: ReactNode;
   displayName: string;
   role: AppRole | null;
   isAdmin: boolean;
+  isCommittee?: boolean;
 }) {
   const navigate = useNavigate();
 
@@ -38,7 +40,17 @@ export function AppShell({
               Admin
             </Link>
           )}
+          {(isAdmin || isCommittee) && (
+            <Link
+              to="/committee"
+              className="label-micro text-muted-foreground hover:text-foreground"
+              activeProps={{ className: "label-micro text-foreground underline underline-offset-4" }}
+            >
+              Committee
+            </Link>
+          )}
         </div>
+
         <div className="flex items-center gap-4">
           <span className="label-micro text-muted-foreground">
             {displayName || "Member"}
