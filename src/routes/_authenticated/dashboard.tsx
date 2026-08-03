@@ -25,10 +25,10 @@ const NEXT_UP: Record<string, string> = {
 };
 
 function Dashboard() {
-  const { displayName, role, isAdmin, loading } = useAuth();
+  const { displayName, role, isAdmin, isCommittee, loading } = useAuth();
 
   return (
-    <AppShell displayName={displayName} role={role} isAdmin={isAdmin}>
+    <AppShell displayName={displayName} role={role} isAdmin={isAdmin} isCommittee={isCommittee}>
       <p className="label-micro text-muted-foreground">Dashboard</p>
       <h1 className="mt-4 text-4xl font-medium tracking-tight">
         {loading ? "Loading" : `Hello, ${displayName || "friend"}`}
