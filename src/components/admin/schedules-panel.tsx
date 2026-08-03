@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ScheduleCsvImport } from "./schedule-csv-import";
+import { BulkAssign } from "./bulk-assign";
 
 type Model = { id: string; name: string };
 type Role = { id: string; name: string; position: number };
