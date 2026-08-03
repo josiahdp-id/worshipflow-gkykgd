@@ -38,13 +38,13 @@ export const Route = createFileRoute("/_authenticated/admin")({
 });
 
 function AdminPage() {
-  const { displayName, role, isAdmin, loading } = useAuth();
+  const { displayName, role, isAdmin, isCommittee, loading } = useAuth();
   const [tab, setTab] = useState<TabId>("models");
 
 
   if (loading) {
     return (
-      <AppShell displayName={displayName} role={role} isAdmin={isAdmin}>
+      <AppShell displayName={displayName} role={role} isAdmin={isAdmin} isCommittee={isCommittee}>
         <p className="label-micro text-muted-foreground">Loading</p>
       </AppShell>
     );
@@ -52,7 +52,7 @@ function AdminPage() {
 
   if (!isAdmin) {
     return (
-      <AppShell displayName={displayName} role={role} isAdmin={isAdmin}>
+      <AppShell displayName={displayName} role={role} isAdmin={isAdmin} isCommittee={isCommittee}>
         <p className="label-micro text-muted-foreground">Restricted</p>
         <h1 className="mt-4 text-3xl font-medium tracking-tight">Admins only</h1>
         <p className="mt-4 text-sm text-muted-foreground">
@@ -63,7 +63,7 @@ function AdminPage() {
   }
 
   return (
-    <AppShell displayName={displayName} role={role} isAdmin={isAdmin}>
+    <AppShell displayName={displayName} role={role} isAdmin={isAdmin} isCommittee={isCommittee}>
       <p className="label-micro text-muted-foreground">Admin</p>
       <h1 className="mt-4 text-4xl font-medium tracking-tight">Service setup</h1>
 

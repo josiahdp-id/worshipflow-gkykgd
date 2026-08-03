@@ -79,6 +79,7 @@ export function useAuth() {
     displayName,
     loading,
     isAdmin: roles.includes("admin"),
+    isCommittee: roles.includes("committee"),
     role: primaryRole(roles),
   };
 }

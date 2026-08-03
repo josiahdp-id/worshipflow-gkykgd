@@ -2,6 +2,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ScheduleCsvImport } from "./schedule-csv-import";
+import { BulkAssign } from "./bulk-assign";
 
 type Model = { id: string; name: string };
 type Role = { id: string; name: string; position: number };
@@ -253,6 +254,15 @@ export function SchedulesPanel() {
 
         <div className="space-y-10">
           <ScheduleCsvImport models={models.data ?? []} onDone={refreshSchedules} />
+
+          <BulkAssign
+            roles={roles.data ?? []}
+            members={members.data ?? []}
+            schedules={schedules.data ?? []}
+            assignments={assignments.data ?? []}
+          />
+
+
 
           <section className="border border-border">
             <div className="border-b border-border px-6 py-4">

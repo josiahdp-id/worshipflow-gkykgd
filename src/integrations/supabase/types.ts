@@ -60,7 +60,7 @@ export type Database = {
           content: string
           created_at: string
           created_by: string | null
-          event_id: string
+          event_id: string | null
           font_size: number
           font_style: string
           id: string
@@ -68,6 +68,7 @@ export type Database = {
           kind: string
           label: string
           position: number
+          service_schedule_id: string | null
           song_id: string | null
           text_align: string
           updated_at: string
@@ -76,7 +77,7 @@ export type Database = {
           content?: string
           created_at?: string
           created_by?: string | null
-          event_id: string
+          event_id?: string | null
           font_size?: number
           font_style?: string
           id?: string
@@ -84,6 +85,7 @@ export type Database = {
           kind?: string
           label?: string
           position?: number
+          service_schedule_id?: string | null
           song_id?: string | null
           text_align?: string
           updated_at?: string
@@ -92,7 +94,7 @@ export type Database = {
           content?: string
           created_at?: string
           created_by?: string | null
-          event_id?: string
+          event_id?: string | null
           font_size?: number
           font_style?: string
           id?: string
@@ -100,6 +102,7 @@ export type Database = {
           kind?: string
           label?: string
           position?: number
+          service_schedule_id?: string | null
           song_id?: string | null
           text_align?: string
           updated_at?: string
@@ -110,6 +113,13 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "liturgy_items_service_schedule_id_fkey"
+            columns: ["service_schedule_id"]
+            isOneToOne: false
+            referencedRelation: "service_schedules"
             referencedColumns: ["id"]
           },
           {
