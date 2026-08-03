@@ -2,6 +2,7 @@ import { createFileRoute, useNavigate, Link } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ROLE_LABEL, SELF_SERVE_ROLES, type AppRole } from "@/hooks/use-auth";
+import logoAsset from "@/assets/worship-flow-logo.png.asset.json";
 
 export const Route = createFileRoute("/auth")({
   ssr: false,
@@ -67,8 +68,8 @@ function AuthPage() {
   return (
     <div className="flex min-h-screen flex-col bg-background">
       <header className="border-b border-border px-6 py-5">
-        <Link to="/" className="label-micro">
-          Worship Flow
+        <Link to="/" className="inline-block">
+          <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-9 w-auto" />
         </Link>
       </header>
 
