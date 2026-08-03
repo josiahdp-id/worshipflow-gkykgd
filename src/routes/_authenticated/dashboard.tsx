@@ -47,14 +47,25 @@ function Dashboard() {
         </div>
       </div>
 
-      {isAdmin && (
-        <Link
-          to="/admin"
-          className="label-micro mt-8 inline-block bg-foreground px-6 py-3 text-background hover:opacity-80"
-        >
-          Open admin
-        </Link>
-      )}
+      <div className="mt-8 flex flex-wrap gap-3">
+        {isAdmin && (
+          <Link
+            to="/admin"
+            className="label-micro inline-block bg-foreground px-6 py-3 text-background hover:opacity-80"
+          >
+            Open admin
+          </Link>
+        )}
+        {(isAdmin || isCommittee) && (
+          <Link
+            to="/committee"
+            className="label-micro inline-block border border-border px-6 py-3 hover:bg-accent"
+          >
+            Open committee workspace
+          </Link>
+        )}
+      </div>
+
     </AppShell>
   );
 }
