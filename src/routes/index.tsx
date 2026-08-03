@@ -78,8 +78,8 @@ function Index() {
           ))}
         </section>
 
-        <footer className="py-10">
-          <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-8 w-auto opacity-70" />
+        <footer className="flex justify-center py-10">
+          <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-24 w-auto opacity-70" />
         </footer>
       </main>
     </div>
