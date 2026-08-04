@@ -279,7 +279,7 @@ function SheetSource() {
               onBlur={(e) => {
                 const raw = e.target.value.trim();
                 const match = raw.match(/\/d\/([a-zA-Z0-9-_]+)/);
-                save.mutate({ spreadsheet_id: match ? match[1] : raw });
+                save.mutate({ spreadsheet_id: match?.[1] ?? raw });
               }}
             />
           </label>
