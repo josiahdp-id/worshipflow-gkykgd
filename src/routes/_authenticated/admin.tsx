@@ -88,6 +88,8 @@ function AdminPage() {
         {tab === "schedules" && <SchedulesPanel />}
         {tab === "roles" && <ServiceRolesPanel />}
         {tab === "members" && <MembersPanel />}
+        {tab === "archive" && <ArchivePanel />}
+
       </div>
 
     </AppShell>
