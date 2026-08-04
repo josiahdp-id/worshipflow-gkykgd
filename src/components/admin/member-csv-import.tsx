@@ -43,7 +43,15 @@ export function MemberCsvImport({
         skipEmptyLines: true,
       });
       const rowErrors: string[] = [];
-      const rows = [];
+      const rows: {
+        displayName: string;
+        loginName: string;
+        role: AppRole;
+        email: string;
+        password: string;
+        serviceRoleIds: string[];
+        serviceModelIds: string[];
+      }[] = [];
 
       const byName = (opts: Option[], raw: string) =>
         opts.find((o) => o.name.trim().toLowerCase() === raw.trim().toLowerCase());
