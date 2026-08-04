@@ -49,7 +49,15 @@ export function AppShell({
               Committee
             </Link>
           )}
+          <Link
+            to="/songs"
+            className="label-micro text-muted-foreground hover:text-foreground"
+            activeProps={{ className: "label-micro text-foreground underline underline-offset-4" }}
+          >
+            Songs
+          </Link>
         </div>
+
 
         <div className="flex items-center gap-4">
           <span className="label-micro text-muted-foreground">

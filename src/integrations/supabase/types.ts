@@ -131,6 +131,78 @@ export type Database = {
           },
         ]
       }
+      member_service_models: {
+        Row: {
+          created_at: string
+          id: string
+          service_model_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          service_model_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          service_model_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_service_models_service_model_id_fkey"
+            columns: ["service_model_id"]
+            isOneToOne: false
+            referencedRelation: "service_models"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_service_models_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      member_service_roles: {
+        Row: {
+          created_at: string
+          id: string
+          service_role_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          service_role_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          service_role_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "member_service_roles_service_role_id_fkey"
+            columns: ["service_role_id"]
+            isOneToOne: false
+            referencedRelation: "service_roles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "member_service_roles_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       musician_notes: {
         Row: {
           created_at: string
@@ -193,16 +265,25 @@ export type Database = {
           created_at: string
           display_name: string
           id: string
+          is_active: boolean
+          login_name: string | null
+          must_set_password: boolean
         }
         Insert: {
           created_at?: string
           display_name?: string
           id: string
+          is_active?: boolean
+          login_name?: string | null
+          must_set_password?: boolean
         }
         Update: {
           created_at?: string
           display_name?: string
           id?: string
+          is_active?: boolean
+          login_name?: string | null
+          must_set_password?: boolean
         }
         Relationships: []
       }
@@ -339,6 +420,7 @@ export type Database = {
       }
       service_schedules: {
         Row: {
+          archived_at: string | null
           bible_verses: string
           created_at: string
           id: string
@@ -349,6 +431,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          archived_at?: string | null
           bible_verses?: string
           created_at?: string
           id?: string
@@ -359,6 +442,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          archived_at?: string | null
           bible_verses?: string
           created_at?: string
           id?: string
@@ -377,6 +461,45 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      song_source_config: {
+        Row: {
+          col_author: string
+          col_key: string
+          col_lyrics: string
+          col_title: string
+          created_at: string
+          id: string
+          last_import_at: string | null
+          sheet_range: string
+          spreadsheet_id: string
+          updated_at: string
+        }
+        Insert: {
+          col_author?: string
+          col_key?: string
+          col_lyrics?: string
+          col_title?: string
+          created_at?: string
+          id?: string
+          last_import_at?: string | null
+          sheet_range?: string
+          spreadsheet_id?: string
+          updated_at?: string
+        }
+        Update: {
+          col_author?: string
+          col_key?: string
+          col_lyrics?: string
+          col_title?: string
+          created_at?: string
+          id?: string
+          last_import_at?: string | null
+          sheet_range?: string
+          spreadsheet_id?: string
+          updated_at?: string
+        }
+        Relationships: []
       }
       songs: {
         Row: {

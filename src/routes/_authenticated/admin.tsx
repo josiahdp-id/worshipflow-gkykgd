@@ -5,6 +5,7 @@ import { MembersPanel } from "@/components/admin/members-panel";
 import { ServiceModelsPanel } from "@/components/admin/service-models-panel";
 import { SchedulesPanel } from "@/components/admin/schedules-panel";
 import { ServiceRolesPanel } from "@/components/admin/service-roles-panel";
+import { ArchivePanel } from "@/components/admin/archive-panel";
 import { useAuth } from "@/hooks/use-auth";
 
 const TABS = [
@@ -12,7 +13,9 @@ const TABS = [
   { id: "schedules", label: "Schedules" },
   { id: "roles", label: "Service roles" },
   { id: "members", label: "Members" },
+  { id: "archive", label: "Archive" },
 ] as const;
+
 
 type TabId = (typeof TABS)[number]["id"];
 
@@ -86,6 +89,8 @@ function AdminPage() {
         {tab === "schedules" && <SchedulesPanel />}
         {tab === "roles" && <ServiceRolesPanel />}
         {tab === "members" && <MembersPanel />}
+        {tab === "archive" && <ArchivePanel />}
+
       </div>
 
     </AppShell>
