@@ -12,7 +12,9 @@ const TABS = [
   { id: "schedules", label: "Schedules" },
   { id: "roles", label: "Service roles" },
   { id: "members", label: "Members" },
+  { id: "archive", label: "Archive" },
 ] as const;
+
 
 type TabId = (typeof TABS)[number]["id"];
 
