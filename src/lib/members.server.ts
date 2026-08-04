@@ -110,9 +110,9 @@ export async function updateMemberRecord(input: {
   serviceModelIds?: string[];
 }) {
   const db = await admin();
-  const patch: Record<string, unknown> = {};
-  if (input.displayName !== undefined) patch['display_name'] = input.displayName.trim();
-  if (input.loginName !== undefined) patch['login_name'] = input.loginName.trim();
+  const patch: { display_name?: string; login_name?: string } = {};
+  if (input.displayName !== undefined) patch.display_name = input.displayName.trim();
+  if (input.loginName !== undefined) patch.login_name = input.loginName.trim();
   if (Object.keys(patch).length) await db.from("profiles").update(patch).eq("id", input.userId);
 
   if (input.role) {
