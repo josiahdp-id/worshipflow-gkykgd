@@ -5,6 +5,7 @@ import { MembersPanel } from "@/components/admin/members-panel";
 import { ServiceModelsPanel } from "@/components/admin/service-models-panel";
 import { SchedulesPanel } from "@/components/admin/schedules-panel";
 import { ServiceRolesPanel } from "@/components/admin/service-roles-panel";
+import { ArchivePanel } from "@/components/admin/archive-panel";
 import { useAuth } from "@/hooks/use-auth";
 
 const TABS = [
