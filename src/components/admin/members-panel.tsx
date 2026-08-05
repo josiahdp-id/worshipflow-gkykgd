@@ -66,7 +66,7 @@ export function MembersPanel() {
       const [profiles, roles, mRoles, mModels] = await Promise.all([
         supabase
           .from("profiles")
-          .select("id,display_name,login_name,is_active,must_set_password")
+          .select("id,display_name,is_active,must_set_password")
           .order("display_name"),
         supabase.from("user_roles").select("user_id,role"),
         supabase.from("member_service_roles").select("user_id,service_role_id"),
@@ -76,7 +76,7 @@ export function MembersPanel() {
       return (profiles.data ?? []).map((p) => ({
         id: p.id,
         display_name: p.display_name,
-        login_name: p.login_name,
+
         is_active: p.is_active,
         must_set_password: p.must_set_password,
         roles: (roles.data ?? []).filter((r) => r.user_id === p.id).map((r) => r.role as AppRole),
