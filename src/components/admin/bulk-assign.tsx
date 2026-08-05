@@ -1,9 +1,12 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { MemberOptions } from "./member-options";
+import type { EligibleMember } from "@/lib/eligible-members";
 
 type Role = { id: string; name: string; position: number };
-type Member = { id: string; display_name: string };
+type Member = EligibleMember;
+
 type Schedule = {
   id: string;
   service_date: string;
