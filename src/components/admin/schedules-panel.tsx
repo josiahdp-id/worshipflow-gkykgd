@@ -3,10 +3,13 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ScheduleCsvImport } from "./schedule-csv-import";
 import { BulkAssign } from "./bulk-assign";
+import { AssignmentCsvImport } from "./assignment-csv-import";
+import { MemberOptions } from "./member-options";
+import { useEligibleMembers } from "@/lib/eligible-members";
+import { isActiveSchedule } from "@/lib/archive";
 
 type Model = { id: string; name: string };
 type Role = { id: string; name: string; position: number };
-type Member = { id: string; display_name: string };
 type Schedule = {
   id: string;
   service_date: string;
@@ -14,7 +17,9 @@ type Schedule = {
   service_model_id: string | null;
   sermon_topic: string;
   bible_verses: string;
+  archived_at: string | null;
 };
+
 type Assignment = {
   id: string;
   schedule_id: string;
@@ -55,30 +60,21 @@ export function SchedulesPanel() {
     },
   });
 
-  const members = useQuery({
-    queryKey: ["members_simple"],
-    queryFn: async () => {
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id,display_name")
-        .order("display_name");
-      if (error) throw error;
-      return data as Member[];
-    },
-  });
+  const members = useEligibleMembers();
 
   const schedules = useQuery({
     queryKey: ["service_schedules"],
     queryFn: async () => {
       const { data, error } = await supabase
         .from("service_schedules")
-        .select("id,service_date,service_time,service_model_id,sermon_topic,bible_verses")
+        .select("id,service_date,service_time,service_model_id,sermon_topic,bible_verses,archived_at")
         .order("service_date")
         .order("service_time");
       if (error) throw error;
-      return data as Schedule[];
+      return (data as Schedule[]).filter(isActiveSchedule);
     },
   });
+
 
   const assignments = useQuery({
     queryKey: ["schedule_assignments"],
@@ -261,8 +257,12 @@ export function SchedulesPanel() {
             schedules={schedules.data ?? []}
             assignments={assignments.data ?? []}
           />
-
-
+          <AssignmentCsvImport
+            roles={roles.data ?? []}
+            members={members.data ?? []}
+            schedules={schedules.data ?? []}
+            assignments={assignments.data ?? []}
+          />
 
           <section className="border border-border">
             <div className="border-b border-border px-6 py-4">
@@ -364,11 +364,12 @@ export function SchedulesPanel() {
                                   }
                                 >
                                   <option value="">Unassigned</option>
-                                  {members.data?.map((m) => (
-                                    <option key={m.id} value={m.id}>
-                                      {m.display_name}
-                                    </option>
-                                  ))}
+                                  <MemberOptions
+                                    members={members.data ?? []}
+                                    roleId={r.id}
+                                    modelId={s.service_model_id}
+                                  />
+
                                 </select>
                               </label>
                             );

@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+import { isActiveSchedule } from "@/lib/archive";
 
 type Schedule = {
   id: string;
@@ -9,7 +10,9 @@ type Schedule = {
   service_model_id: string | null;
   sermon_topic: string;
   bible_verses: string;
+  archived_at: string | null;
 };
+
 type Song = { id: string; title: string; author: string; default_key: string; lyrics: string };
 type Item = {
   id: string;
@@ -38,13 +41,14 @@ export function CommitteeWorkspace() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("service_schedules")
-        .select("id,service_date,service_time,service_model_id,sermon_topic,bible_verses")
+        .select("id,service_date,service_time,service_model_id,sermon_topic,bible_verses,archived_at")
         .order("service_date")
         .order("service_time");
       if (error) throw error;
-      return data as Schedule[];
+      return (data as Schedule[]).filter(isActiveSchedule);
     },
   });
+
 
   const songs = useQuery({
     queryKey: ["songs"],
