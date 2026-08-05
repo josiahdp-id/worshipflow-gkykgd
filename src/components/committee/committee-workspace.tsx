@@ -41,13 +41,14 @@ export function CommitteeWorkspace() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("service_schedules")
-        .select("id,service_date,service_time,service_model_id,sermon_topic,bible_verses")
+        .select("id,service_date,service_time,service_model_id,sermon_topic,bible_verses,archived_at")
         .order("service_date")
         .order("service_time");
       if (error) throw error;
-      return data as Schedule[];
+      return (data as Schedule[]).filter(isActiveSchedule);
     },
   });
+
 
   const songs = useQuery({
     queryKey: ["songs"],
