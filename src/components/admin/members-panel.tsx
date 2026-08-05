@@ -13,7 +13,7 @@ import { MemberCsvImport } from "./member-csv-import";
 type Member = {
   id: string;
   display_name: string;
-  login_name: string | null;
+  
   is_active: boolean;
   must_set_password: boolean;
   roles: AppRole[];
