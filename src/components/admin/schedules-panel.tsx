@@ -3,10 +3,13 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ScheduleCsvImport } from "./schedule-csv-import";
 import { BulkAssign } from "./bulk-assign";
+import { AssignmentCsvImport } from "./assignment-csv-import";
+import { MemberOptions } from "./member-options";
+import { useEligibleMembers } from "@/lib/eligible-members";
+import { isActiveSchedule } from "@/lib/archive";
 
 type Model = { id: string; name: string };
 type Role = { id: string; name: string; position: number };
-type Member = { id: string; display_name: string };
 type Schedule = {
   id: string;
   service_date: string;
@@ -14,7 +17,9 @@ type Schedule = {
   service_model_id: string | null;
   sermon_topic: string;
   bible_verses: string;
+  archived_at: string | null;
 };
+
 type Assignment = {
   id: string;
   schedule_id: string;

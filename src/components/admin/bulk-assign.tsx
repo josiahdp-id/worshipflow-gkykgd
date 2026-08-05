@@ -102,14 +102,11 @@ export function BulkAssign({
             <span className="label-micro block">Member</span>
             <select className={inputClass} value={userId} onChange={(e) => setUserId(e.target.value)}>
               <option value="">Unassign / clear</option>
-              {members.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.display_name}
-                </option>
-              ))}
+              <MemberOptions members={members} roleId={roleId} />
             </select>
           </label>
         </div>
+
 
         <div className="border border-border">
           <div className="flex items-center justify-between border-b border-border px-4 py-3">
