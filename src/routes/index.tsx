@@ -35,7 +35,7 @@ function Index() {
   return (
     <div className="min-h-screen bg-background">
       <header className="flex items-center justify-between border-b border-border px-6 py-5">
-        <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-10 w-auto" />
+        <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-[7.5rem] w-auto" />
         <Link
           to="/auth"
           className="label-micro border border-foreground px-4 py-2 transition-colors hover:bg-foreground hover:text-background"
@@ -79,7 +79,7 @@ function Index() {
         </section>
 
         <footer className="flex justify-center py-10">
-          <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-24 w-auto opacity-70" />
+          <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-[18rem] w-auto opacity-70" />
         </footer>
       </main>
     </div>
