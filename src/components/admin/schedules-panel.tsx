@@ -257,8 +257,12 @@ export function SchedulesPanel() {
             schedules={schedules.data ?? []}
             assignments={assignments.data ?? []}
           />
-
-
+          <AssignmentCsvImport
+            roles={roles.data ?? []}
+            members={members.data ?? []}
+            schedules={schedules.data ?? []}
+            assignments={assignments.data ?? []}
+          />
 
           <section className="border border-border">
             <div className="border-b border-border px-6 py-4">
@@ -360,11 +364,12 @@ export function SchedulesPanel() {
                                   }
                                 >
                                   <option value="">Unassigned</option>
-                                  {members.data?.map((m) => (
-                                    <option key={m.id} value={m.id}>
-                                      {m.display_name}
-                                    </option>
-                                  ))}
+                                  <MemberOptions
+                                    members={members.data ?? []}
+                                    roleId={r.id}
+                                    modelId={s.service_model_id}
+                                  />
+
                                 </select>
                               </label>
                             );
