@@ -187,41 +187,23 @@ export function CommitteeWorkspace() {
   const songLabel = (id: string | null) => songs.data?.find((s) => s.id === id)?.title ?? "";
 
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[320px_1fr]">
-      <section className="border border-border">
-        <div className="border-b border-border px-6 py-4">
-          <h2 className="label-micro">Services</h2>
-        </div>
-        {schedules.isLoading && <p className="px-6 py-5 text-sm text-muted-foreground">Loading…</p>}
-        {schedules.data?.length === 0 && (
-          <p className="px-6 py-5 text-sm text-muted-foreground">No schedules yet.</p>
-        )}
-        <ul>
-          {schedules.data?.map((s) => (
-            <li key={s.id} className="border-b border-border last:border-b-0">
-              <button
-                onClick={() => {
-                  setActiveId(s.id);
-                  setSyncMsg(null);
-                }}
-                className={`w-full px-6 py-4 text-left ${
-                  activeId === s.id ? "bg-foreground text-background" : "hover:bg-accent"
-                }`}
-              >
-                <span className="label-micro block opacity-70">
-                  {s.service_date} · {s.service_time.slice(0, 5)}
-                </span>
-                <span className="mt-1 block text-sm">{s.sermon_topic || "Untitled service"}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
-      </section>
+    <div className="space-y-10">
+      <ServiceCalendar
+        userId={user?.id ?? null}
+        onSelectService={(id) => {
+          setActiveId(id);
+          setSyncMsg(null);
+        }}
+      />
 
       <div className="space-y-10">
         {!active && (
-          <p className="text-sm text-muted-foreground">Select a service to assign its songs.</p>
+          <p className="text-sm text-muted-foreground">
+            Pick a service in the calendar to assign its songs.
+          </p>
         )}
+
+
 
         {active && (
           <>
