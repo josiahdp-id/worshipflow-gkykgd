@@ -2,6 +2,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { isActiveSchedule } from "@/lib/archive";
+import { ServiceCalendar } from "@/components/calendar/service-calendar";
+import { useAuth } from "@/hooks/use-auth";
+
 
 type Schedule = {
   id: string;
