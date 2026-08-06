@@ -32,7 +32,9 @@ const inputClass =
 
 export function CommitteeWorkspace() {
   const qc = useQueryClient();
+  const { user } = useAuth();
   const [activeId, setActiveId] = useState<string | null>(null);
+
   const [songTitle, setSongTitle] = useState("");
   const [songAuthor, setSongAuthor] = useState("");
   const [songKey, setSongKey] = useState("");
