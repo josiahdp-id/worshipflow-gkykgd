@@ -6,6 +6,7 @@ import { ServiceModelsPanel } from "@/components/admin/service-models-panel";
 import { SchedulesPanel } from "@/components/admin/schedules-panel";
 import { ServiceRolesPanel } from "@/components/admin/service-roles-panel";
 import { ArchivePanel } from "@/components/admin/archive-panel";
+import { ExternalCalendarsPanel } from "@/components/admin/external-calendars-panel";
 import { useAuth } from "@/hooks/use-auth";
 
 const TABS = [
@@ -13,6 +14,7 @@ const TABS = [
   { id: "schedules", label: "Schedules" },
   { id: "roles", label: "Service roles" },
   { id: "members", label: "Members" },
+  { id: "calendars", label: "Calendars" },
   { id: "archive", label: "Archive" },
 ] as const;
 
@@ -89,6 +91,7 @@ function AdminPage() {
         {tab === "schedules" && <SchedulesPanel />}
         {tab === "roles" && <ServiceRolesPanel />}
         {tab === "members" && <MembersPanel />}
+        {tab === "calendars" && <ExternalCalendarsPanel />}
         {tab === "archive" && <ArchivePanel />}
 
       </div>
