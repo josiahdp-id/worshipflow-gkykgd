@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { isActiveSchedule } from "@/lib/archive";
 import { ServiceCalendar } from "@/components/calendar/service-calendar";
@@ -34,6 +34,7 @@ export function CommitteeWorkspace() {
   const qc = useQueryClient();
   const { user } = useAuth();
   const [activeId, setActiveId] = useState<string | null>(null);
+  const editorRef = useRef<HTMLDivElement | null>(null);
 
   const [songTitle, setSongTitle] = useState("");
   const [songAuthor, setSongAuthor] = useState("");
@@ -196,9 +197,10 @@ export function CommitteeWorkspace() {
           setActiveId(id);
           setSyncMsg(null);
         }}
+        scrollTargetRef={editorRef}
       />
 
-      <div className="space-y-10">
+      <div ref={editorRef} className="space-y-10 scroll-mt-6">
         {!active && (
           <p className="text-sm text-muted-foreground">
             Pick a service in the calendar to assign its songs.

@@ -1,3 +1,4 @@
+import { Link } from "@tanstack/react-router";
 import type { ServiceEvent } from "@/lib/calendar";
 import { prettyDate } from "@/lib/calendar";
 
@@ -27,9 +28,18 @@ export function EventDetail({
             <p className="label-micro mt-1 text-muted-foreground">{service.modelName}</p>
           )}
         </div>
-        <button onClick={onClose} className="label-micro border border-border px-3 py-2 hover:bg-accent">
-          Close
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Link
+            to="/liturgy/$scheduleId"
+            params={{ scheduleId: service.id }}
+            className="label-micro bg-foreground px-4 py-2 text-background hover:opacity-80"
+          >
+            Open liturgy
+          </Link>
+          <button onClick={onClose} className="label-micro border border-border px-3 py-2 hover:bg-accent">
+            Close
+          </button>
+        </div>
       </div>
 
       <div className="grid grid-cols-1 gap-6 px-6 py-5 md:grid-cols-2">

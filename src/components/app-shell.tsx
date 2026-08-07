@@ -26,7 +26,7 @@ export function AppShell({
 
   return (
     <div className="min-h-screen bg-background">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-4">
+      <header className="print:hidden flex flex-wrap items-center justify-between gap-4 border-b border-border px-6 py-4">
         <div className="flex items-center gap-6">
           <Link to="/dashboard" className="inline-block">
             <img src={logoAsset.url} alt="Worship Flow GKY KGD" className="h-9 w-auto" />
@@ -72,7 +72,7 @@ export function AppShell({
           </button>
         </div>
       </header>
-      <main className="mx-auto max-w-5xl px-6 py-12">{children}</main>
+      <main className="mx-auto max-w-5xl px-6 py-12 print:max-w-none print:px-0 print:py-0">{children}</main>
     </div>
   );
 }
