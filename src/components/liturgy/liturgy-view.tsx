@@ -11,6 +11,13 @@ import {
   type Prefs,
 } from "@/components/liturgy/reading-controls";
 
+type ItemPatch = {
+  font_size?: number;
+  font_style?: string;
+  text_align?: string;
+  is_wl_note?: boolean;
+};
+
 const STORAGE_KEY = "liturgy-reading-prefs";
 
 function ItemControls({
@@ -18,7 +25,7 @@ function ItemControls({
   onPatch,
 }: {
   item: LiturgyItem;
-  onPatch: (patch: Partial<LiturgyItem>) => void;
+  onPatch: (patch: ItemPatch) => void;
 }) {
   return (
     <div className="mt-3 flex flex-wrap items-center gap-2 print:hidden">
@@ -102,7 +109,7 @@ export function LiturgyView({
   const refresh = () => void qc.invalidateQueries({ queryKey: ["liturgy_page", scheduleId] });
 
   const patchItem = useMutation({
-    mutationFn: async ({ id, patch }: { id: string; patch: Partial<LiturgyItem> }) => {
+    mutationFn: async ({ id, patch }: { id: string; patch: ItemPatch }) => {
       const { error } = await supabase.from("liturgy_items").update(patch).eq("id", id);
       if (error) throw error;
     },
