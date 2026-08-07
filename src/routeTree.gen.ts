@@ -16,6 +16,7 @@ import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedCommitteeRouteImport } from './routes/_authenticated/committee'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedSongsRouteImport } from './routes/_authenticated/songs'
+import { Route as AuthenticatedLiturgyScheduleIdRouteImport } from './routes/_authenticated/liturgy.$scheduleId'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -51,6 +52,12 @@ const AuthenticatedSongsRoute = AuthenticatedSongsRouteImport.update({
   path: '/songs',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedLiturgyScheduleIdRoute =
+  AuthenticatedLiturgyScheduleIdRouteImport.update({
+    id: '/liturgy/$scheduleId',
+    path: '/liturgy/$scheduleId',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -59,6 +66,7 @@ export interface FileRoutesByFullPath {
   '/committee': typeof AuthenticatedCommitteeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/songs': typeof AuthenticatedSongsRoute
+  '/liturgy/$scheduleId': typeof AuthenticatedLiturgyScheduleIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -67,6 +75,7 @@ export interface FileRoutesByTo {
   '/committee': typeof AuthenticatedCommitteeRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/songs': typeof AuthenticatedSongsRoute
+  '/liturgy/$scheduleId': typeof AuthenticatedLiturgyScheduleIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -77,12 +86,27 @@ export interface FileRoutesById {
   '/_authenticated/committee': typeof AuthenticatedCommitteeRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/songs': typeof AuthenticatedSongsRoute
+  '/_authenticated/liturgy/$scheduleId': typeof AuthenticatedLiturgyScheduleIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/admin' | '/committee' | '/dashboard' | '/songs'
+  fullPaths:
+    | '/'
+    | '/auth'
+    | '/admin'
+    | '/committee'
+    | '/dashboard'
+    | '/songs'
+    | '/liturgy/$scheduleId'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/admin' | '/committee' | '/dashboard' | '/songs'
+  to:
+    | '/'
+    | '/auth'
+    | '/admin'
+    | '/committee'
+    | '/dashboard'
+    | '/songs'
+    | '/liturgy/$scheduleId'
   id:
     | '__root__'
     | '/'
@@ -92,6 +116,7 @@ export interface FileRouteTypes {
     | '/_authenticated/committee'
     | '/_authenticated/dashboard'
     | '/_authenticated/songs'
+    | '/_authenticated/liturgy/$scheduleId'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -151,6 +176,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedSongsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/liturgy/$scheduleId': {
+      id: '/_authenticated/liturgy/$scheduleId'
+      path: '/liturgy/$scheduleId'
+      fullPath: '/liturgy/$scheduleId'
+      preLoaderRoute: typeof AuthenticatedLiturgyScheduleIdRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -159,6 +191,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedCommitteeRoute: typeof AuthenticatedCommitteeRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedSongsRoute: typeof AuthenticatedSongsRoute
+  AuthenticatedLiturgyScheduleIdRoute: typeof AuthenticatedLiturgyScheduleIdRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
@@ -166,6 +199,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedCommitteeRoute: AuthenticatedCommitteeRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedSongsRoute: AuthenticatedSongsRoute,
+  AuthenticatedLiturgyScheduleIdRoute: AuthenticatedLiturgyScheduleIdRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -179,13 +213,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}
