@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { format, isSameMonth, isToday, parseISO } from "date-fns";
 import {
   isoDate,
@@ -70,10 +70,13 @@ export function ServiceCalendar({
   userId,
   onSelectService,
   detailFooter,
+  scrollTargetRef,
 }: {
   userId: string | null;
   onSelectService?: (id: string | null) => void;
   detailFooter?: (service: ServiceEvent) => React.ReactNode;
+  /** Section to scroll to when a service is picked; defaults to the detail panel. */
+  scrollTargetRef?: React.RefObject<HTMLElement | null>;
 }) {
   const [view, setView] = useState<CalendarView>("month");
   const [cursor, setCursor] = useState<Date>(new Date());
@@ -113,6 +116,18 @@ export function ServiceCalendar({
   }, [external.data, showExternal, onlyMine]);
 
   const selected = visibleServices.find((s) => s.id === selectedId) ?? null;
+  const detailRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!selectedId) return;
+    const target = scrollTargetRef?.current ?? detailRef.current;
+    if (!target) return;
+    const id = window.setTimeout(
+      () => target.scrollIntoView({ behavior: "smooth", block: "start" }),
+      60,
+    );
+    return () => window.clearTimeout(id);
+  }, [selectedId, scrollTargetRef]);
 
   function select(id: string | null) {
     setSelectedId(id);
@@ -300,11 +315,13 @@ export function ServiceCalendar({
       )}
 
       {selected && (
-        <EventDetail
-          service={selected}
-          onClose={() => select(null)}
-          footer={detailFooter?.(selected)}
-        />
+        <div ref={detailRef} className="scroll-mt-6">
+          <EventDetail
+            service={selected}
+            onClose={() => select(null)}
+            footer={detailFooter?.(selected)}
+          />
+        </div>
       )}
     </div>
   );
