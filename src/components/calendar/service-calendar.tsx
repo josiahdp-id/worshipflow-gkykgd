@@ -33,7 +33,7 @@ function ServiceChip({
   compact?: boolean;
 }) {
   const base = service.mine
-    ? "bg-foreground text-background"
+    ? "bg-assigned-service text-foreground"
     : "border border-border bg-background hover:bg-accent";
   return (
     <button
@@ -41,11 +41,11 @@ function ServiceChip({
       className={`block w-full truncate px-2 py-1 text-left text-[11px] leading-tight ${base} ${
         active ? "ring-1 ring-foreground ring-offset-1 ring-offset-background" : ""
       }`}
-      title={`${service.time} ${service.sermonTopic || service.modelName}`}
+      title={`${service.time} ${service.modelName || "Service"}`}
     >
       <span className="font-medium">{service.time}</span>{" "}
       <span className={service.mine ? "" : "text-muted-foreground"}>
-        {service.sermonTopic || service.modelName || "Service"}
+        {service.modelName || "Service"}
       </span>
       {!compact && service.mine && service.myRoles.length > 0 && (
         <span className="ml-1 opacity-80">· {service.myRoles.join(", ")}</span>
@@ -186,7 +186,7 @@ export function ServiceCalendar({
           External calendars
         </label>
         <span className="label-micro flex items-center gap-2 text-muted-foreground">
-          <span className="inline-block h-3 w-6 bg-foreground" /> assigned to you
+          <span className="inline-block h-3 w-6 bg-assigned-service" /> assigned to you
         </span>
         <span className="label-micro flex items-center gap-2 text-muted-foreground">
           <span className="inline-block h-3 w-6 border border-border" /> other services
@@ -262,14 +262,14 @@ export function ServiceCalendar({
                 <button
                   onClick={() => select(s.id === selectedId ? null : s.id)}
                   className={`grid w-full grid-cols-1 gap-1 px-6 py-4 text-left md:grid-cols-[220px_1fr] ${
-                    s.mine ? "bg-foreground text-background" : "hover:bg-accent"
+                    s.mine ? "bg-assigned-service text-foreground" : "hover:bg-accent"
                   }`}
                 >
                   <span className="label-micro">
                     {prettyDate(s.date)} · {s.time}
                   </span>
                   <span className="text-sm">
-                    {s.sermonTopic || s.modelName || "Service"}
+                    {s.modelName || "Service"}
                     {s.mine && s.myRoles.length > 0 ? ` · you: ${s.myRoles.join(", ")}` : ""}
                   </span>
                 </button>
