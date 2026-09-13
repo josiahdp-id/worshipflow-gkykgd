@@ -86,7 +86,11 @@ export function useLiturgy(scheduleId: string) {
         };
       });
 
-      return { service, items: list };
+      const songList = (songs.data ?? [])
+        .map((s) => ({ id: s.id, title: s.title, author: s.author, default_key: s.default_key }))
+        .sort((a, b) => a.title.localeCompare(b.title));
+
+      return { service, items: list, songList };
     },
   });
 }

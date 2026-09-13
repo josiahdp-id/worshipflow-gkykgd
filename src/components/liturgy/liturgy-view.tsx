@@ -16,9 +16,16 @@ type ItemPatch = {
   font_style?: string;
   text_align?: string;
   is_wl_note?: boolean;
+  label?: string;
+  content?: string;
+  song_id?: string | null;
+  position?: number;
 };
 
 const STORAGE_KEY = "liturgy-reading-prefs";
+
+const fieldClass =
+  "w-full border border-input bg-background px-2 py-1 text-sm outline-none focus:border-foreground";
 
 function ItemControls({
   item,
@@ -70,6 +77,113 @@ function ItemControls({
   );
 }
 
+/** Inline text field that keeps local state while typing and saves on blur. */
+function InlineField({
+  value,
+  onSave,
+  placeholder,
+  multiline,
+  label,
+}: {
+  value: string;
+  onSave: (next: string) => void;
+  placeholder?: string;
+  multiline?: boolean;
+  label: string;
+}) {
+  const [draft, setDraft] = useState(value);
+  useEffect(() => setDraft(value), [value]);
+
+  const commit = () => {
+    if (draft !== value) onSave(draft);
+  };
+
+  return (
+    <label className="mt-2 block print:hidden">
+      <span className="label-micro block text-muted-foreground">{label}</span>
+      {multiline ? (
+        <textarea
+          rows={3}
+          className={`${fieldClass} mt-1`}
+          value={draft}
+          placeholder={placeholder}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+        />
+      ) : (
+        <input
+          className={`${fieldClass} mt-1`}
+          value={draft}
+          placeholder={placeholder}
+          onChange={(e) => setDraft(e.target.value)}
+          onBlur={commit}
+        />
+      )}
+    </label>
+  );
+}
+
+function NoteInserter({
+  onAdd,
+  pending,
+}: {
+  onAdd: (text: string) => void;
+  pending: boolean;
+}) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+
+  if (!open)
+    return (
+      <div className="flex justify-center py-2 print:hidden">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          className="label-micro border border-dashed border-border px-3 py-1 text-muted-foreground hover:bg-accent"
+        >
+          + Add note here
+        </button>
+      </div>
+    );
+
+  return (
+    <div className="space-y-2 border border-dashed border-border p-3 print:hidden">
+      <textarea
+        rows={3}
+        autoFocus
+        className={fieldClass}
+        placeholder="Worship Leader note"
+        value={text}
+        onChange={(e) => setText(e.target.value)}
+      />
+      <div className="flex gap-2">
+        <button
+          type="button"
+          disabled={pending || !text.trim()}
+          onClick={() => {
+            onAdd(text.trim());
+            setText("");
+            setOpen(false);
+          }}
+          className="label-micro border border-border px-3 py-1 hover:bg-accent disabled:opacity-40"
+        >
+          Add note
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setText("");
+            setOpen(false);
+          }}
+          className="label-micro px-3 py-1 text-muted-foreground hover:bg-accent"
+        >
+          Cancel
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export function LiturgyView({
   scheduleId,
   canEdit,
@@ -86,7 +200,6 @@ export function LiturgyView({
     showNotes: defaultShowNotes,
   });
   const [editing, setEditing] = useState(false);
-  const [noteText, setNoteText] = useState("");
 
   useEffect(() => {
     try {
@@ -116,22 +229,48 @@ export function LiturgyView({
     onSuccess: refresh,
   });
 
-  const addNote = useMutation({
-    mutationFn: async (position: number) => {
-      const { error } = await supabase.from("liturgy_items").insert({
-        service_schedule_id: scheduleId,
-        label: "Worship Leader note",
-        kind: "note",
-        content: noteText,
-        is_wl_note: true,
-        position,
-      });
+  /** Writes sequential positions (1..n) for the given ordered ids. */
+  const resequence = useMutation({
+    mutationFn: async (ids: string[]) => {
+      for (let idx = 0; idx < ids.length; idx++) {
+        const { error } = await supabase
+          .from("liturgy_items")
+          .update({ position: idx + 1 })
+          .eq("id", ids[idx]!);
+        if (error) throw error;
+      }
+    },
+    onSuccess: refresh,
+  });
+
+  const addNoteAt = useMutation({
+    mutationFn: async ({ index, text }: { index: number; text: string }) => {
+      const all = query.data?.items ?? [];
+      const { data, error } = await supabase
+        .from("liturgy_items")
+        .insert({
+          service_schedule_id: scheduleId,
+          label: "Worship Leader note",
+          kind: "note",
+          content: text,
+          is_wl_note: true,
+          position: index + 1,
+        })
+        .select("id")
+        .single();
       if (error) throw error;
+
+      const ids = all.map((i) => i.id);
+      ids.splice(index, 0, data.id);
+      for (let idx = 0; idx < ids.length; idx++) {
+        const { error: upErr } = await supabase
+          .from("liturgy_items")
+          .update({ position: idx + 1 })
+          .eq("id", ids[idx]!);
+        if (upErr) throw upErr;
+      }
     },
-    onSuccess: () => {
-      setNoteText("");
-      refresh();
-    },
+    onSuccess: refresh,
   });
 
   const removeItem = useMutation({
@@ -142,10 +281,33 @@ export function LiturgyView({
     onSuccess: refresh,
   });
 
+  const saveSong = useMutation({
+    mutationFn: async ({
+      id,
+      patch,
+    }: {
+      id: string;
+      patch: { title?: string; author?: string; default_key?: string };
+    }) => {
+      const { error } = await supabase.from("songs").update(patch).eq("id", id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      refresh();
+      void qc.invalidateQueries({ queryKey: ["songs"] });
+    },
+  });
+
+  const allItems = query.data?.items ?? [];
   const items = useMemo(
-    () => (query.data?.items ?? []).filter((i) => prefs.showNotes || !i.is_wl_note),
-    [query.data, prefs.showNotes],
+    () => allItems.filter((i) => prefs.showNotes || !i.is_wl_note),
+    [allItems, prefs.showNotes],
   );
+
+  const mutationError =
+    (patchItem.error ?? resequence.error ?? addNoteAt.error ?? removeItem.error ?? saveSong.error) as
+      | Error
+      | null;
 
   const pageCss = `@page { size: ${prefs.pageSize} ${prefs.orientation}; margin: ${MARGIN[prefs.margin]}; }`;
 
@@ -158,6 +320,17 @@ export function LiturgyView({
     );
 
   const service = query.data!.service;
+  const songList = query.data!.songList;
+  const showEditor = canEdit && editing;
+
+  function move(id: string, dir: -1 | 1) {
+    const ids = allItems.map((i) => i.id);
+    const from = ids.indexOf(id);
+    const to = from + dir;
+    if (from < 0 || to < 0 || to >= ids.length) return;
+    [ids[from], ids[to]] = [ids[to]!, ids[from]!];
+    resequence.mutate(ids);
+  }
 
   return (
     <div>
@@ -170,6 +343,18 @@ export function LiturgyView({
         editing={editing}
         onToggleEdit={() => setEditing((v) => !v)}
       />
+
+      {showEditor && mutationError && (
+        <p className="mb-4 border border-border px-4 py-2 text-xs print:hidden" role="alert">
+          {mutationError.message}
+        </p>
+      )}
+
+      {showEditor && !prefs.showNotes && (
+        <p className="mb-4 text-xs text-muted-foreground print:hidden">
+          Worship Leader notes are hidden — turn them on above to edit or reorder them.
+        </p>
+      )}
 
       <article
         style={{ fontSize: `${prefs.baseSize}px`, lineHeight: SPACING[prefs.spacing] }}
@@ -201,84 +386,164 @@ export function LiturgyView({
           <p className="py-8 text-muted-foreground">No liturgy items for this service yet.</p>
         )}
 
-        <ol>
-          {items.map((i) => (
-            <li
-              key={i.id}
-              className={`break-inside-avoid border-b border-border py-6 ${
-                i.is_wl_note ? "border-l-2 border-l-foreground pl-4" : ""
-              }`}
-              style={{
-                fontSize: `${i.font_size}px`,
-                fontWeight: i.font_style === "bold" ? 600 : 400,
-                fontStyle: i.font_style === "italic" ? "italic" : "normal",
-                textAlign: i.text_align as "left" | "center" | "right",
-              }}
-            >
-              <p className="label-micro text-muted-foreground">
-                {i.position}. {i.is_wl_note ? "WL note" : i.kind}
-              </p>
-              {i.label && <p className="mt-1 font-medium">{i.label}</p>}
-              {i.songTitle && (
-                <p className="mt-1">
-                  {i.songTitle}
-                  {[i.songAuthor, i.songKey].filter(Boolean).length > 0 && (
-                    <span className="text-muted-foreground">
-                      {" "}
-                      · {[i.songAuthor, i.songKey].filter(Boolean).join(" · ")}
-                    </span>
-                  )}
-                </p>
-              )}
-              {i.songLyrics && <p className="mt-2 whitespace-pre-wrap">{i.songLyrics}</p>}
-              {i.content && <p className="mt-2 whitespace-pre-wrap">{i.content}</p>}
+        {showEditor && (
+          <NoteInserter
+            pending={addNoteAt.isPending}
+            onAdd={(text) => addNoteAt.mutate({ index: 0, text })}
+          />
+        )}
 
-              {canEdit && editing && (
-                <>
-                  <ItemControls
-                    item={i}
-                    onPatch={(patch) => patchItem.mutate({ id: i.id, patch })}
-                  />
-                  {i.is_wl_note && (
-                    <button
-                      onClick={() => removeItem.mutate(i.id)}
-                      className="label-micro mt-2 border border-border px-3 py-1 hover:bg-accent print:hidden"
-                    >
-                      Delete note
-                    </button>
-                  )}
-                </>
+        <ol>
+          {items.map((i, visibleIdx) => (
+            <li key={i.id}>
+              <div
+                className={`break-inside-avoid border-b border-border py-6 ${
+                  i.is_wl_note ? "border-l-2 border-l-foreground pl-4" : ""
+                }`}
+                style={{
+                  fontSize: `${i.font_size}px`,
+                  fontWeight: i.font_style === "bold" ? 600 : 400,
+                  fontStyle: i.font_style === "italic" ? "italic" : "normal",
+                  textAlign: i.text_align as "left" | "center" | "right",
+                }}
+              >
+                <p className="label-micro text-muted-foreground">
+                  {visibleIdx + 1}. {i.is_wl_note ? "WL note" : i.kind}
+                </p>
+                {i.label && <p className="mt-1 font-medium">{i.label}</p>}
+                {i.songTitle && (
+                  <p className="mt-1">
+                    {i.songTitle}
+                    {[i.songAuthor, i.songKey].filter(Boolean).length > 0 && (
+                      <span className="text-muted-foreground">
+                        {" "}
+                        · {[i.songAuthor, i.songKey].filter(Boolean).join(" · ")}
+                      </span>
+                    )}
+                  </p>
+                )}
+                {i.songLyrics && <p className="mt-2 whitespace-pre-wrap">{i.songLyrics}</p>}
+                {i.content && <p className="mt-2 whitespace-pre-wrap">{i.content}</p>}
+
+                {showEditor && (
+                  <div className="mt-4 border-t border-dashed border-border pt-4 text-left print:hidden">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => move(i.id, -1)}
+                        disabled={resequence.isPending}
+                        className="label-micro border border-border px-2 py-1 hover:bg-accent disabled:opacity-40"
+                        aria-label="Move up"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => move(i.id, 1)}
+                        disabled={resequence.isPending}
+                        className="label-micro border border-border px-2 py-1 hover:bg-accent disabled:opacity-40"
+                        aria-label="Move down"
+                      >
+                        ↓
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => removeItem.mutate(i.id)}
+                        className="label-micro border border-border px-3 py-1 hover:bg-accent"
+                      >
+                        Delete item
+                      </button>
+                    </div>
+
+                    <InlineField
+                      label="Heading"
+                      value={i.label}
+                      placeholder="Item heading"
+                      onSave={(label) => patchItem.mutate({ id: i.id, patch: { label } })}
+                    />
+                    <InlineField
+                      label="Text"
+                      multiline
+                      value={i.content}
+                      placeholder="Item text or note"
+                      onSave={(content) => patchItem.mutate({ id: i.id, patch: { content } })}
+                    />
+
+                    <label className="mt-3 block">
+                      <span className="label-micro block text-muted-foreground">Song</span>
+                      <select
+                        className={`${fieldClass} mt-1`}
+                        value={i.song_id ?? ""}
+                        onChange={(e) =>
+                          patchItem.mutate({
+                            id: i.id,
+                            patch: { song_id: e.target.value || null },
+                          })
+                        }
+                      >
+                        <option value="">No song</option>
+                        {songList.map((s) => (
+                          <option key={s.id} value={s.id}>
+                            {s.title}
+                            {s.default_key ? ` (${s.default_key})` : ""}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    {i.song_id && (
+                      <div className="mt-3 border border-border p-3">
+                        <p className="label-micro text-muted-foreground">
+                          Song details — changes apply to this song everywhere in the library
+                        </p>
+                        <div className="grid gap-3 md:grid-cols-3">
+                          <InlineField
+                            label="Title"
+                            value={i.songTitle}
+                            onSave={(title) =>
+                              saveSong.mutate({ id: i.song_id!, patch: { title } })
+                            }
+                          />
+                          <InlineField
+                            label="Author"
+                            value={i.songAuthor}
+                            onSave={(author) =>
+                              saveSong.mutate({ id: i.song_id!, patch: { author } })
+                            }
+                          />
+                          <InlineField
+                            label="Key"
+                            value={i.songKey}
+                            onSave={(default_key) =>
+                              saveSong.mutate({ id: i.song_id!, patch: { default_key } })
+                            }
+                          />
+                        </div>
+                      </div>
+                    )}
+
+                    <ItemControls
+                      item={i}
+                      onPatch={(patch) => patchItem.mutate({ id: i.id, patch })}
+                    />
+                  </div>
+                )}
+              </div>
+
+              {showEditor && (
+                <NoteInserter
+                  pending={addNoteAt.isPending}
+                  onAdd={(text) =>
+                    addNoteAt.mutate({
+                      index: allItems.findIndex((x) => x.id === i.id) + 1,
+                      text,
+                    })
+                  }
+                />
               )}
             </li>
           ))}
         </ol>
-
-        {canEdit && editing && (
-          <form
-            className="mt-8 space-y-3 print:hidden"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (noteText.trim())
-                addNote.mutate((query.data?.items.at(-1)?.position ?? 0) + 1);
-            }}
-          >
-            <span className="label-micro text-muted-foreground">Add a Worship Leader note</span>
-            <textarea
-              rows={3}
-              value={noteText}
-              onChange={(e) => setNoteText(e.target.value)}
-              className="w-full border border-input bg-background px-3 py-2 text-sm outline-none focus:border-foreground"
-              placeholder="Note text"
-            />
-            <button
-              type="submit"
-              disabled={addNote.isPending}
-              className="label-micro border border-border px-4 py-2 hover:bg-accent disabled:opacity-40"
-            >
-              Add note
-            </button>
-          </form>
-        )}
       </article>
     </div>
   );
