@@ -236,7 +236,7 @@ export function LiturgyView({
         const { error } = await supabase
           .from("liturgy_items")
           .update({ position: idx + 1 })
-          .eq("id", ids[idx]);
+          .eq("id", ids[idx]!);
         if (error) throw error;
       }
     },
@@ -266,7 +266,7 @@ export function LiturgyView({
         const { error: upErr } = await supabase
           .from("liturgy_items")
           .update({ position: idx + 1 })
-          .eq("id", ids[idx]);
+          .eq("id", ids[idx]!);
         if (upErr) throw upErr;
       }
     },
@@ -328,7 +328,7 @@ export function LiturgyView({
     const from = ids.indexOf(id);
     const to = from + dir;
     if (from < 0 || to < 0 || to >= ids.length) return;
-    [ids[from], ids[to]] = [ids[to], ids[from]];
+    [ids[from], ids[to]] = [ids[to]!, ids[from]!];
     resequence.mutate(ids);
   }
 
