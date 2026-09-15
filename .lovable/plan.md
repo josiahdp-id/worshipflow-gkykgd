@@ -10,7 +10,7 @@
 - The add-song form gains a language picker for the initial lyrics.
 - Language badges (ID / ZH / EN) appear on each song row in the list.
 
-**Google Sheet import** stays as-is: it imports into the default (Indonesian) lyrics slot; other languages are managed in the app and never overwritten by an import.
+**Bulk CSV import** replaces the Google Sheet import and matches the new structure: `title, author, key, lyrics_indonesian, lyrics_mandarin, lyrics_english`. A downloadable template is provided, rows are matched on title so re-imports update rather than duplicate, blank language columns are left untouched, and a per-row error report is shown after the upload.
 
 ## 2. Liturgy page: language toggle + ordering per song
 
