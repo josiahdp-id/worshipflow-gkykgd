@@ -36,7 +36,7 @@ A "Sort by: Title / Author / Most used / Recently used" control is added to the 
 ## Technical notes
 
 - **Migration**: `CREATE TABLE public.song_lyrics (id, song_id → songs.id, language text CHECK in ('indonesian','mandarin','english'), lyrics text, UNIQUE(song_id, language), timestamps)` with GRANTs, RLS mirroring `songs` (read: authenticated; write: admin/committee/worship_leader), `updated_at` trigger. Backfill `INSERT ... SELECT id, 'indonesian', lyrics FROM songs WHERE lyrics <> ''`. Add `song_languages text[]` column to `liturgy_items` (nullable; null = legacy single-lyrics behaviour).
-- Keep the legacy `songs.lyrics` column untouched (no destructive change) but the app stops reading it after backfill; Sheet import writes to `song_lyrics` for Indonesian.
+- Drop the legacy `songs.lyrics` column after the backfill (destructive step, needs confirmation); Sheet import writes to `song_lyrics` for Indonesian.
 - `src/lib/liturgy.ts` fetches `song_lyrics` for linked songs and exposes per-song available languages.
 - `song-library.tsx`: expanded row renders language sections; mutations insert/update/delete `song_lyrics` rows; usage stats computed from `liturgy_items` + `service_schedules` (count + max service_date), one aggregate query.
 - `liturgy-view.tsx`: song item edit bar gains language checkboxes + reorder arrows; render maps over the ordered languages.
