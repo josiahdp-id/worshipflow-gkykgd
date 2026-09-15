@@ -97,6 +97,7 @@ export type Database = {
           position: number
           service_schedule_id: string | null
           song_id: string | null
+          song_languages: string[] | null
           text_align: string
           updated_at: string
         }
@@ -114,6 +115,7 @@ export type Database = {
           position?: number
           service_schedule_id?: string | null
           song_id?: string | null
+          song_languages?: string[] | null
           text_align?: string
           updated_at?: string
         }
@@ -131,6 +133,7 @@ export type Database = {
           position?: number
           service_schedule_id?: string | null
           song_id?: string | null
+          song_languages?: string[] | null
           text_align?: string
           updated_at?: string
         }
@@ -489,6 +492,41 @@ export type Database = {
           },
         ]
       }
+      song_lyrics: {
+        Row: {
+          created_at: string
+          id: string
+          language: string
+          lyrics: string
+          song_id: string
+          updated_at: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          language: string
+          lyrics?: string
+          song_id: string
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          language?: string
+          lyrics?: string
+          song_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "song_lyrics_song_id_fkey"
+            columns: ["song_id"]
+            isOneToOne: false
+            referencedRelation: "songs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       song_source_config: {
         Row: {
           col_author: string
@@ -535,7 +573,6 @@ export type Database = {
           created_by: string | null
           default_key: string
           id: string
-          lyrics: string
           title: string
           updated_at: string
         }
@@ -545,7 +582,6 @@ export type Database = {
           created_by?: string | null
           default_key?: string
           id?: string
-          lyrics?: string
           title: string
           updated_at?: string
         }
@@ -555,7 +591,6 @@ export type Database = {
           created_by?: string | null
           default_key?: string
           id?: string
-          lyrics?: string
           title?: string
           updated_at?: string
         }
