@@ -16,7 +16,7 @@ type Schedule = {
   archived_at: string | null;
 };
 
-type Song = { id: string; title: string; author: string; default_key: string; lyrics: string };
+type Song = { id: string; title: string; author: string; default_key: string };
 type Item = {
   id: string;
   service_schedule_id: string | null;
@@ -61,7 +61,7 @@ export function CommitteeWorkspace() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from("songs")
-        .select("id,title,author,default_key,lyrics")
+        .select("id,title,author,default_key")
         .order("title");
       if (error) throw error;
       return data as Song[];
@@ -140,13 +140,22 @@ export function CommitteeWorkspace() {
 
   const createSong = useMutation({
     mutationFn: async () => {
-      const { error } = await supabase.from("songs").insert({
-        title: songTitle.trim(),
-        author: songAuthor.trim(),
-        default_key: songKey.trim(),
-        lyrics: songLyrics,
-      });
+      const { data, error } = await supabase
+        .from("songs")
+        .insert({
+          title: songTitle.trim(),
+          author: songAuthor.trim(),
+          default_key: songKey.trim(),
+        })
+        .select("id")
+        .single();
       if (error) throw error;
+      if (songLyrics.trim()) {
+        const { error: lErr } = await supabase
+          .from("song_lyrics")
+          .insert({ song_id: data.id, language: "indonesian", lyrics: songLyrics });
+        if (lErr) throw lErr;
+      }
     },
     onSuccess: () => {
       setSongTitle("");
