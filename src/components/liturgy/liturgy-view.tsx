@@ -3,6 +3,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { format, parseISO } from "date-fns";
 import { supabase } from "@/integrations/supabase/client";
 import { useLiturgy, type LiturgyItem } from "@/lib/liturgy";
+import { LANGUAGE_BADGE, LANGUAGE_LABEL, type SongLanguage } from "@/lib/song-lyrics";
 import {
   DEFAULT_PREFS,
   MARGIN,
@@ -27,6 +28,83 @@ const STORAGE_KEY = "liturgy-reading-prefs";
 
 const fieldClass =
   "w-full border border-input bg-background px-2 py-1 text-sm outline-none focus:border-foreground";
+
+/** Chooses which lyric languages show for a song, and in what order. */
+function LanguagePicker({
+  item,
+  onPatch,
+}: {
+  item: LiturgyItem;
+  onPatch: (patch: ItemPatch) => void;
+}) {
+  const chosen = item.chosenLanguages;
+
+  if (item.availableLanguages.length === 0)
+    return (
+      <p className="label-micro text-muted-foreground">
+        This song has no lyrics yet — add them in the song library.
+      </p>
+    );
+
+  const toggle = (lang: SongLanguage) => {
+    const next = chosen.includes(lang) ? chosen.filter((l) => l !== lang) : [...chosen, lang];
+    onPatch({ song_languages: next });
+  };
+
+  const move = (lang: SongLanguage, dir: -1 | 1) => {
+    const next = [...chosen];
+    const from = next.indexOf(lang);
+    const to = from + dir;
+    if (from < 0 || to < 0 || to >= next.length) return;
+    [next[from], next[to]] = [next[to]!, next[from]!];
+    onPatch({ song_languages: next });
+  };
+
+  return (
+    <div className="space-y-2">
+      <p className="label-micro text-muted-foreground">Lyric languages</p>
+      <div className="flex flex-wrap items-center gap-3">
+        {item.availableLanguages.map((lang) => (
+          <label key={lang} className="label-micro flex items-center gap-2">
+            <input
+              type="checkbox"
+              checked={chosen.includes(lang)}
+              onChange={() => toggle(lang)}
+            />
+            {LANGUAGE_LABEL[lang]}
+          </label>
+        ))}
+      </div>
+      {chosen.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2">
+          {chosen.map((lang, idx) => (
+            <span key={lang} className="flex items-center gap-1 border border-border px-2 py-1">
+              <span className="label-micro">
+                {idx + 1}. {LANGUAGE_BADGE[lang]}
+              </span>
+              <button
+                type="button"
+                aria-label={`Move ${LANGUAGE_LABEL[lang]} up`}
+                onClick={() => move(lang, -1)}
+                className="label-micro px-1 hover:bg-accent"
+              >
+                ↑
+              </button>
+              <button
+                type="button"
+                aria-label={`Move ${LANGUAGE_LABEL[lang]} down`}
+                onClick={() => move(lang, 1)}
+                className="label-micro px-1 hover:bg-accent"
+              >
+                ↓
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 function ItemControls({
   item,
