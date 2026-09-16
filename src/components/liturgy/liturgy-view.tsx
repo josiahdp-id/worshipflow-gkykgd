@@ -19,6 +19,7 @@ type ItemPatch = {
   label?: string;
   content?: string;
   song_id?: string | null;
+  song_languages?: string[] | null;
   position?: number;
 };
 
@@ -422,7 +423,14 @@ export function LiturgyView({
                     )}
                   </p>
                 )}
-                {i.songLyrics && <p className="mt-2 whitespace-pre-wrap">{i.songLyrics}</p>}
+                {i.chosenLanguages.map((lang) => (
+                  <div key={lang} className="mt-3">
+                    {i.chosenLanguages.length > 1 && (
+                      <p className="label-micro text-muted-foreground">{LANGUAGE_LABEL[lang]}</p>
+                    )}
+                    <p className="mt-1 whitespace-pre-wrap">{i.lyricsByLanguage[lang]}</p>
+                  </div>
+                ))}
                 {i.content && <p className="mt-2 whitespace-pre-wrap">{i.content}</p>}
 
                 {showEditor && (
@@ -493,7 +501,11 @@ export function LiturgyView({
 
                     {i.song_id && (
                       <div className="mt-3 border border-border p-3">
-                        <p className="label-micro text-muted-foreground">
+                        <LanguagePicker
+                          item={i}
+                          onPatch={(patch) => patchItem.mutate({ id: i.id, patch })}
+                        />
+                        <p className="label-micro mt-3 text-muted-foreground">
                           Song details — changes apply to this song everywhere in the library
                         </p>
                         <div className="grid gap-3 md:grid-cols-3">
