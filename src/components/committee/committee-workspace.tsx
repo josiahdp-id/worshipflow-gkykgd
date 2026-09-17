@@ -356,7 +356,7 @@ export function CommitteeWorkspace() {
                 <textarea
                   className={`${inputClass} md:col-span-3`}
                   rows={4}
-                  placeholder="Lyrics"
+                  placeholder="Lyrics (Indonesian)"
                   value={songLyrics}
                   onChange={(e) => setSongLyrics(e.target.value)}
                 />
