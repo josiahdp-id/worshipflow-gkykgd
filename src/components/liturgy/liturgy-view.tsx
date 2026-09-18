@@ -440,7 +440,7 @@ export function LiturgyView({
         className="mx-auto max-w-[900px]"
       >
         <header className="border-b border-border pb-6">
-          <p className="label-micro text-muted-foreground">
+          <p className="label-micro-rel text-muted-foreground">
             {service.modelName || "Service"}
           </p>
           <h1 className="mt-2 text-[1.75em] font-medium tracking-tight">
@@ -454,7 +454,7 @@ export function LiturgyView({
             <ul className="mt-4 flex flex-wrap gap-x-6 gap-y-1 text-[0.8em] text-muted-foreground">
               {service.assignments.map((a, idx) => (
                 <li key={`${a.roleName}-${a.memberName}-${idx}`}>
-                  <span className="label-micro">{a.roleName}</span> {a.memberName}
+                  <span className="label-micro-rel">{a.roleName}</span> {a.memberName}
                 </li>
               ))}
             </ul>
@@ -480,13 +480,13 @@ export function LiturgyView({
                   i.is_wl_note ? "border-l-2 border-l-foreground pl-4" : ""
                 }`}
                 style={{
-                  fontSize: `${i.font_size}px`,
+                  fontSize: `${(i.font_size || DEFAULT_PREFS.baseSize) / DEFAULT_PREFS.baseSize}em`,
                   fontWeight: i.font_style === "bold" ? 600 : 400,
                   fontStyle: i.font_style === "italic" ? "italic" : "normal",
                   textAlign: i.text_align as "left" | "center" | "right",
                 }}
               >
-                <p className="label-micro text-muted-foreground">
+                <p className="label-micro-rel text-muted-foreground">
                   {visibleIdx + 1}. {i.is_wl_note ? "WL note" : i.kind}
                 </p>
                 {i.label && <p className="mt-1 font-medium">{i.label}</p>}
@@ -504,7 +504,7 @@ export function LiturgyView({
                 {i.chosenLanguages.map((lang) => (
                   <div key={lang} className="mt-3">
                     {i.chosenLanguages.length > 1 && (
-                      <p className="label-micro text-muted-foreground">{LANGUAGE_LABEL[lang]}</p>
+                      <p className="label-micro-rel text-muted-foreground">{LANGUAGE_LABEL[lang]}</p>
                     )}
                     <p className="mt-1 whitespace-pre-wrap">{i.lyricsByLanguage[lang]}</p>
                   </div>
