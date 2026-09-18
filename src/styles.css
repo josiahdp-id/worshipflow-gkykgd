@@ -126,3 +126,11 @@
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
+
+/* Same look as label-micro but scales with the surrounding font size. */
+@utility label-micro-rel {
+  font-family: var(--font-mono);
+  font-size: 0.7em;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
