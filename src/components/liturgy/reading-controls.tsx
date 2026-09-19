@@ -2,6 +2,7 @@ export type Prefs = {
   baseSize: number;
   spacing: "compact" | "normal" | "relaxed";
   showNotes: boolean;
+  noteStyle: "tinted" | "text-border";
   pageSize: "A4" | "Letter";
   orientation: "portrait" | "landscape";
   margin: "narrow" | "normal" | "wide";
@@ -11,6 +12,7 @@ export const DEFAULT_PREFS: Prefs = {
   baseSize: 16,
   spacing: "normal",
   showNotes: true,
+  noteStyle: "tinted",
   pageSize: "A4",
   orientation: "portrait",
   margin: "normal",
@@ -85,6 +87,18 @@ export function ReadingControls({
             onChange={(e) => set("showNotes", e.target.checked)}
           />
           Worship Leader notes
+        </label>
+
+        <label className="flex items-center gap-2">
+          <span className="label-micro text-muted-foreground">WL note style</span>
+          <select
+            className="label-micro border border-border bg-background px-3 py-2"
+            value={prefs.noteStyle}
+            onChange={(e) => set("noteStyle", e.target.value as Prefs["noteStyle"])}
+          >
+            <option value="tinted">Tinted background</option>
+            <option value="text-border">Text + border</option>
+          </select>
         </label>
 
         <select
