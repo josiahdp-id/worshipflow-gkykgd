@@ -490,7 +490,11 @@ export function LiturgyView({
                   textAlign: i.text_align as "left" | "center" | "right",
                 }}
               >
-                <p className="label-micro-rel text-muted-foreground">
+                <p
+                  className={`label-micro-rel ${
+                    i.is_wl_note ? "text-wl-note-accent" : "text-muted-foreground"
+                  }`}
+                >
                   {visibleIdx + 1}. {i.is_wl_note ? "WL note" : i.kind}
                 </p>
                 {i.label && <p className="mt-1 font-medium">{i.label}</p>}
