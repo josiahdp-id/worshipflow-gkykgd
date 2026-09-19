@@ -477,7 +477,11 @@ export function LiturgyView({
             <li key={i.id}>
               <div
                 className={`break-inside-avoid border-b border-border py-6 ${
-                  i.is_wl_note ? "border-l-2 border-l-foreground pl-4" : ""
+                  i.is_wl_note
+                    ? prefs.noteStyle === "tinted"
+                      ? "wl-note border-l-2 border-l-wl-note-accent bg-wl-note-surface px-4 text-wl-note-foreground"
+                      : "wl-note border-l-2 border-l-wl-note-accent pl-4 text-wl-note-accent"
+                    : ""
                 }`}
                 style={{
                   fontSize: `${(i.font_size || DEFAULT_PREFS.baseSize) / DEFAULT_PREFS.baseSize}em`,
@@ -486,7 +490,11 @@ export function LiturgyView({
                   textAlign: i.text_align as "left" | "center" | "right",
                 }}
               >
-                <p className="label-micro-rel text-muted-foreground">
+                <p
+                  className={`label-micro-rel ${
+                    i.is_wl_note ? "text-wl-note-accent" : "text-muted-foreground"
+                  }`}
+                >
                   {visibleIdx + 1}. {i.is_wl_note ? "WL note" : i.kind}
                 </p>
                 {i.label && <p className="mt-1 font-medium">{i.label}</p>}
