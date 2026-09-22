@@ -387,7 +387,7 @@ export function LiturgyView({
 
   const allItems = query.data?.items ?? [];
   const items = useMemo(
-    () => allItems.filter((i) => prefs.showNotes || !i.is_wl_note),
+    () => allItems.filter((i) => prefs.showNotes || !(i.is_wl_note && isTextItem(i))),
     [allItems, prefs.showNotes],
   );
 
@@ -481,11 +481,13 @@ export function LiturgyView({
         )}
 
         <ol>
-          {items.map((i, visibleIdx) => (
+          {items.map((i, visibleIdx) => {
+            const isNote = i.is_wl_note && isTextItem(i);
+            return (
             <li key={i.id}>
               <div
                 className={`break-inside-avoid border-b border-border py-6 ${
-                  i.is_wl_note
+                  isNote
                     ? prefs.noteStyle === "tinted"
                       ? "wl-note border-l-2 border-l-wl-note-accent bg-wl-note-surface px-4 text-wl-note-foreground"
                       : "wl-note border-l-2 border-l-wl-note-accent pl-4 text-wl-note-accent"
