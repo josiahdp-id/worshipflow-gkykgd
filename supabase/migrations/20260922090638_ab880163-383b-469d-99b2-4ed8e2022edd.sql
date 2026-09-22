@@ -1,0 +1,1 @@
+UPDATE public.liturgy_items SET is_wl_note = false WHERE is_wl_note = true AND (song_id IS NOT NULL OR kind NOT IN ('note','text','other'));

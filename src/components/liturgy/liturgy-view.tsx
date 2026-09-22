@@ -29,6 +29,12 @@ const STORAGE_KEY = "liturgy-reading-prefs";
 const fieldClass =
   "w-full border border-input bg-background px-2 py-1 text-sm outline-none focus:border-foreground";
 
+/** WL notes are plain text items only — never songs or headings. */
+const TEXT_KINDS = ["note", "text", "other"];
+function isTextItem(item: LiturgyItem) {
+  return !item.song_id && TEXT_KINDS.includes(item.kind);
+}
+
 /** Chooses which lyric languages show for a song, and in what order. */
 function LanguagePicker({
   item,
@@ -144,14 +150,16 @@ function ItemControls({
         <option value="center">Center</option>
         <option value="right">Right</option>
       </select>
-      <label className="label-micro flex items-center gap-2 text-muted-foreground">
-        <input
-          type="checkbox"
-          checked={item.is_wl_note}
-          onChange={(e) => onPatch({ is_wl_note: e.target.checked })}
-        />
-        WL note
-      </label>
+      {isTextItem(item) && (
+        <label className="label-micro flex items-center gap-2 text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={item.is_wl_note}
+            onChange={(e) => onPatch({ is_wl_note: e.target.checked })}
+          />
+          WL note
+        </label>
+      )}
     </div>
   );
 }
@@ -379,7 +387,7 @@ export function LiturgyView({
 
   const allItems = query.data?.items ?? [];
   const items = useMemo(
-    () => allItems.filter((i) => prefs.showNotes || !i.is_wl_note),
+    () => allItems.filter((i) => prefs.showNotes || !(i.is_wl_note && isTextItem(i))),
     [allItems, prefs.showNotes],
   );
 
@@ -473,11 +481,13 @@ export function LiturgyView({
         )}
 
         <ol>
-          {items.map((i, visibleIdx) => (
+          {items.map((i, visibleIdx) => {
+            const isNote = i.is_wl_note && isTextItem(i);
+            return (
             <li key={i.id}>
               <div
                 className={`break-inside-avoid border-b border-border py-6 ${
-                  i.is_wl_note
+                  isNote
                     ? prefs.noteStyle === "tinted"
                       ? "wl-note border-l-2 border-l-wl-note-accent bg-wl-note-surface px-4 text-wl-note-foreground"
                       : "wl-note border-l-2 border-l-wl-note-accent pl-4 text-wl-note-accent"
@@ -492,10 +502,10 @@ export function LiturgyView({
               >
                 <p
                   className={`label-micro-rel ${
-                    i.is_wl_note ? "text-wl-note-accent" : "text-muted-foreground"
+                    isNote ? "text-wl-note-accent" : "text-muted-foreground"
                   }`}
                 >
-                  {visibleIdx + 1}. {i.is_wl_note ? "WL note" : i.kind}
+                  {visibleIdx + 1}. {isNote ? "WL note" : i.kind}
                 </p>
                 {i.label && <p className="mt-1 font-medium">{i.label}</p>}
                 {i.songTitle && (
@@ -640,7 +650,8 @@ export function LiturgyView({
                 />
               )}
             </li>
-          ))}
+            );
+          })}
         </ol>
       </article>
     </div>
