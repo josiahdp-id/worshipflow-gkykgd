@@ -502,10 +502,10 @@ export function LiturgyView({
               >
                 <p
                   className={`label-micro-rel ${
-                    i.is_wl_note ? "text-wl-note-accent" : "text-muted-foreground"
+                    isNote ? "text-wl-note-accent" : "text-muted-foreground"
                   }`}
                 >
-                  {visibleIdx + 1}. {i.is_wl_note ? "WL note" : i.kind}
+                  {visibleIdx + 1}. {isNote ? "WL note" : i.kind}
                 </p>
                 {i.label && <p className="mt-1 font-medium">{i.label}</p>}
                 {i.songTitle && (
@@ -650,7 +650,8 @@ export function LiturgyView({
                 />
               )}
             </li>
-          ))}
+            );
+          })}
         </ol>
       </article>
     </div>
