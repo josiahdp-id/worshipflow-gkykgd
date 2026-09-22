@@ -29,6 +29,12 @@ const STORAGE_KEY = "liturgy-reading-prefs";
 const fieldClass =
   "w-full border border-input bg-background px-2 py-1 text-sm outline-none focus:border-foreground";
 
+/** WL notes are plain text items only — never songs or headings. */
+const TEXT_KINDS = ["note", "text", "other"];
+function isTextItem(item: LiturgyItem) {
+  return !item.song_id && TEXT_KINDS.includes(item.kind);
+}
+
 /** Chooses which lyric languages show for a song, and in what order. */
 function LanguagePicker({
   item,
@@ -144,14 +150,16 @@ function ItemControls({
         <option value="center">Center</option>
         <option value="right">Right</option>
       </select>
-      <label className="label-micro flex items-center gap-2 text-muted-foreground">
-        <input
-          type="checkbox"
-          checked={item.is_wl_note}
-          onChange={(e) => onPatch({ is_wl_note: e.target.checked })}
-        />
-        WL note
-      </label>
+      {isTextItem(item) && (
+        <label className="label-micro flex items-center gap-2 text-muted-foreground">
+          <input
+            type="checkbox"
+            checked={item.is_wl_note}
+            onChange={(e) => onPatch({ is_wl_note: e.target.checked })}
+          />
+          WL note
+        </label>
+      )}
     </div>
   );
 }
