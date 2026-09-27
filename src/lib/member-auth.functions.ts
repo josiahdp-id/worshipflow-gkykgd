@@ -8,7 +8,7 @@ export const listLoginMembers = createServerFn({ method: "GET" }).handler(
     const [{ data: profiles }, { data: roles }] = await Promise.all([
       supabaseAdmin
         .from("profiles")
-        .select("id,display_name,login_name,must_set_password,is_active")
+        .select("id,display_name,login_name,must_set_password,password_reset_pending,is_active")
         .eq("is_active", true)
         .order("display_name"),
       supabaseAdmin.from("user_roles").select("user_id,role"),
@@ -26,6 +26,7 @@ export const listLoginMembers = createServerFn({ method: "GET" }).handler(
         login_name: p.login_name as string,
         needs_email_login: privileged.has(p.id),
         must_set_password: p.must_set_password,
+        password_reset_pending: p.password_reset_pending,
       }));
   },
 );
@@ -55,6 +56,9 @@ export const setInitialPassword = createServerFn({ method: "POST" })
     });
     if (error) throw new Error(error.message);
 
-    await supabaseAdmin.from("profiles").update({ must_set_password: false }).eq("id", profile.id);
+    await supabaseAdmin
+      .from("profiles")
+      .update({ must_set_password: false, password_reset_pending: false })
+      .eq("id", profile.id);
     return { email: syntheticEmail(data.loginName) };
   });
