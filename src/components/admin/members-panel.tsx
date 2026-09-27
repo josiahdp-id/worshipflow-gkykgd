@@ -30,6 +30,8 @@ export function MembersPanel() {
   const qc = useQueryClient();
   const [editing, setEditing] = useState<string | null>(null);
   const [showInactive, setShowInactive] = useState(true);
+  const [confirmResetId, setConfirmResetId] = useState<string | null>(null);
+  const [resetDoneId, setResetDoneId] = useState<string | null>(null);
 
   const [name, setName] = useState("");
   const [role, setRole] = useState<AppRole>("singer");
@@ -142,7 +144,11 @@ export function MembersPanel() {
 
   const resetPassword = useMutation({
     mutationFn: async (userId: string) => resetMemberPassword({ data: { userId } }),
-    onSuccess: refresh,
+    onSuccess: (_data, userId) => {
+      setConfirmResetId(null);
+      setResetDoneId(userId);
+      refresh();
+    },
   });
 
   const visible = (members.data ?? []).filter((m) => showInactive || m.is_active);
@@ -288,12 +294,33 @@ export function MembersPanel() {
                     >
                       {open ? "Close" : "Edit"}
                     </button>
-                    <button
-                      onClick={() => resetPassword.mutate(m.id)}
-                      className="label-micro border border-border px-3 py-2 hover:bg-accent"
-                    >
-                      Reset password
-                    </button>
+                    {confirmResetId === m.id ? (
+                      <>
+                        <button
+                          onClick={() => resetPassword.mutate(m.id)}
+                          disabled={resetPassword.isPending}
+                          className="label-micro bg-foreground px-3 py-2 text-background hover:opacity-80 disabled:opacity-40"
+                        >
+                          {resetPassword.isPending ? "Resetting…" : "Yes, reset"}
+                        </button>
+                        <button
+                          onClick={() => setConfirmResetId(null)}
+                          className="label-micro border border-border px-3 py-2 hover:bg-accent"
+                        >
+                          Cancel
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        onClick={() => {
+                          setConfirmResetId(m.id);
+                          setResetDoneId(null);
+                        }}
+                        className="label-micro border border-border px-3 py-2 hover:bg-accent"
+                      >
+                        Reset password
+                      </button>
+                    )}
                     <button
                       onClick={() => toggleActive.mutate({ userId: m.id, active: !m.is_active })}
                       className="label-micro border border-border px-3 py-2 hover:bg-accent"
