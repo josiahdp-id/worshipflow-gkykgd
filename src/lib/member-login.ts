@@ -18,4 +18,5 @@ export type LoginMember = {
   login_name: string;
   needs_email_login: boolean;
   must_set_password: boolean;
+  password_reset_pending: boolean;
 };

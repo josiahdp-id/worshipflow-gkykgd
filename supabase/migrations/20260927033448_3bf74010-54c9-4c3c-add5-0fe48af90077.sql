@@ -1,0 +1,1 @@
+ALTER TABLE public.profiles ADD COLUMN password_reset_pending boolean NOT NULL DEFAULT false;

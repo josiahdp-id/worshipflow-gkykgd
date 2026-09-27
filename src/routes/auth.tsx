@@ -251,7 +251,7 @@ function AuthPage() {
                   <>
                     <div className="space-y-2">
                       <label className="label-micro block" htmlFor="member-pass">
-                        {picked.must_set_password ? "Choose a password" : "Password"}
+                        {picked.must_set_password ? "New password" : "Password"}
                       </label>
                       <input
                         id="member-pass"
@@ -266,7 +266,7 @@ function AuthPage() {
                     {picked.must_set_password && (
                       <div className="space-y-2">
                         <label className="label-micro block" htmlFor="member-confirm">
-                          Confirm password
+                          {picked.must_set_password ? "Confirm new password" : "Confirm password"}
                         </label>
                         <input
                           id="member-confirm"
@@ -278,7 +278,9 @@ function AuthPage() {
                           onChange={(e) => setConfirm(e.target.value)}
                         />
                         <p className="text-xs text-muted-foreground">
-                          First time here — pick a password you will remember.
+                          {picked.password_reset_pending
+                            ? "Your password was reset by an admin — choose a new one to sign in."
+                            : "First time here — pick a password you will remember."}
                         </p>
                       </div>
                     )}

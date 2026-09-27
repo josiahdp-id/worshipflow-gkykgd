@@ -134,6 +134,9 @@ export async function resetMemberPasswordRecord(userId: string) {
   const db = await admin();
   const { error } = await db.auth.admin.updateUserById(userId, { password: crypto.randomUUID() });
   if (error) throw new Error(error.message);
-  await db.from("profiles").update({ must_set_password: true }).eq("id", userId);
+  await db
+    .from("profiles")
+    .update({ must_set_password: true, password_reset_pending: true })
+    .eq("id", userId);
   return { ok: true };
 }

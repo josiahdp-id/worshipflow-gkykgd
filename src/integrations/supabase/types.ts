@@ -298,6 +298,7 @@ export type Database = {
           is_active: boolean
           login_name: string | null
           must_set_password: boolean
+          password_reset_pending: boolean
         }
         Insert: {
           created_at?: string
@@ -306,6 +307,7 @@ export type Database = {
           is_active?: boolean
           login_name?: string | null
           must_set_password?: boolean
+          password_reset_pending?: boolean
         }
         Update: {
           created_at?: string
@@ -314,6 +316,7 @@ export type Database = {
           is_active?: boolean
           login_name?: string | null
           must_set_password?: boolean
+          password_reset_pending?: boolean
         }
         Relationships: []
       }
