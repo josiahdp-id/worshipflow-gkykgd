@@ -329,6 +329,12 @@ export function MembersPanel() {
                     </button>
                   </div>
                 </div>
+                {resetDoneId === m.id && (
+                  <p className="border-t border-border px-6 py-3 text-xs text-muted-foreground">
+                    Password reset — {m.display_name || "this member"} will choose a new password
+                    the next time they sign in.
+                  </p>
+                )}
                 {open && (
                   <MemberEditor
                     member={m}
