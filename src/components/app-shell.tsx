@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { ROLE_LABEL, type AppRole } from "@/hooks/use-auth";
 import logoAsset from "@/assets/worship-flow-logo.png.asset.json";
